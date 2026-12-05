@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integers with Akshatha Ma'am</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient Class 6 classroom; one idea at a time, spoken slowly.
+   IDEA: a real Indian classroom — a teacher beside a wooden-framed chalkboard.
+   PICTURE: Akshatha Ma'am (talking, blinking) + the chalkboard where number lines animate.
+   COLOUR and TYPE: chalkboard green, wood brown, saffron accent; chalk orange = positive, chalk blue = negative. Baloo 2 / Nunito / Kalam chalk.
+   LAYOUT: lesson chips on top; teacher left, board right; Back/Next under. Stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead8,#15120d);--ink:light-dark(#2b2117,#f2e9db);--soft:light-dark(#6b5a45,#b9a98f);--card:light-dark(#fffaf0,#221d16);--line:light-dark(#e0cfb0,#3a3126);--saffron:#e8870e;--teal:#0f766e;--board:#1f4636;--chalk:#f3f0e6;--pos:#ffb057;--neg:#8fd3ff;--ok:#86e29a;--bad:#ff9a8a;--wood:#7a4e26}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+h1{font:800 clamp(26px,3.6vw,40px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
+h1 small{display:block;font:600 14px/1.3 Nunito,sans-serif;color:var(--soft);margin-bottom:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbtn,.tools select{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:15px}
+.tools select{max-width:190px;font-weight:600}
+a.tbtn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.tbtn[aria-pressed=false]{opacity:.6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.done::after{content:" ✓";color:var(--saffron)}
+.chip.on.done::after{color:#ffd28a}
+.stage{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
+.teacher{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px;position:sticky;top:10px}
+.tsvg{display:block;width:100%;max-width:240px;height:auto;margin:0 auto}
+.tname{text-align:center;font:700 18px/1.2 "Baloo 2",sans-serif;margin:4px 0 10px}
+.bubble{position:relative;background:light-dark(#fff,#2d261d);border:2px solid var(--saffron);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.5;min-height:90px}
+.bubble::before{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom:11px solid var(--saffron)}
+.bubble b{color:var(--teal)}
+:root[data-theme=dark] .bubble b{color:#5fd1c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bubble b{color:#5fd1c4}}
+.say-row{display:flex;gap:8px;margin-top:10px}
+.say-row .tbtn{flex:1}
+.board{border:14px solid var(--wood);border-radius:18px;background:radial-gradient(120% 90% at 30% 20%,#2a5a46,var(--board) 70%);color:var(--chalk);font-family:Kalam,cursive;padding:18px clamp(14px,2.4vw,28px) 22px;min-height:400px;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 6px 0 #5c3a1b}
+.board .lt{font:700 15px/1.2 Nunito,sans-serif;color:#cfe3d8;opacity:.85;margin:0 0 8px;letter-spacing:.2px}
+.vis{margin:4px 0 6px}
+.nl{width:100%;overflow:hidden}
+.nl svg{display:block}
+.ax{stroke:var(--chalk);stroke-width:2.5}
+.tk{stroke:var(--chalk);stroke-width:2}
+.lb{font:700 15px Kalam,cursive;text-anchor:middle;fill:var(--chalk)}
+.lb.p{fill:var(--pos)}.lb.n{fill:var(--neg)}
+.hl{fill:none;stroke:#ffe066;stroke-width:3}
+.arc{fill:none;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:0;stroke-linecap:round}
+.arc.r{stroke:var(--pos)}.arc.l{stroke:var(--neg)}
+.go .arc{stroke-dashoffset:1;animation:draw .45s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dist{fill:none;stroke:#ffe066;stroke-width:2;stroke-dasharray:5 5}
+.dl{font:700 14px Kalam,cursive;fill:#ffe066;text-anchor:middle}
+.note{font:700 15px Kalam,cursive;fill:var(--chalk);text-anchor:middle}
+#frog{transition:transform .42s ease-in-out}
+.land{fill:none;stroke:#ffe066;stroke-width:3;transition:opacity .3s}
+.big{font:700 clamp(30px,6vw,58px)/1.15 Kalam,cursive;text-align:center;margin:30px 0 10px}
+.big .p,.eq .p{color:var(--pos)}.big .n,.eq .n{color:var(--neg)}
+.eq{font-size:clamp(20px,2.6vw,26px);line-height:1.6;margin:8px 0}
+.eq div{opacity:0;animation:in .5s forwards}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eq .c{color:#cfe3d8;font-size:.78em}
+.tbl{width:100%;border-collapse:collapse;font-size:clamp(17px,2.2vw,21px)}
+.tbl td,.tbl th{padding:7px 10px;border-bottom:1.5px dashed rgba(243,240,230,.35);text-align:left}
+.tbl th{font-family:Nunito,sans-serif;font-size:14px;color:#cfe3d8}
+.tbl td:last-child,.tbl th:last-child{text-align:right;white-space:nowrap}
+.thermo{display:grid;gap:8px;font-size:18px}
+.trow{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.2em;align-items:center;gap:0}
+.trow .bar{height:22px;border-radius:6px}
+.trow .neg{display:flex;justify-content:flex-end;border-right:2.5px solid var(--chalk)}
+.trow .neg .bar{background:var(--neg)}.trow .pos .bar{background:var(--pos)}
+.trow .v{text-align:right;font-weight:700}
+.thead{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.2em;font:700 13px Nunito,sans-serif;color:#cfe3d8}
+.thead span:nth-child(2){text-align:right;padding-right:6px}.thead span:nth-child(3){padding-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.card{border:2px dashed rgba(243,240,230,.45);border-radius:14px;padding:12px 14px;font-size:19px;line-height:1.45}
+.card h3{margin:0 0 4px;font:700 21px Kalam,cursive;color:#ffe066}
+.recap{list-style:none;padding:0;margin:6px 0;font-size:clamp(18px,2.3vw,22px)}
+.recap li{padding:8px 0 8px 34px;position:relative;border-bottom:1.5px dashed rgba(243,240,230,.25)}
+.recap li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+.q{margin-top:10px}
+.ask{font-size:clamp(20px,2.6vw,25px);line-height:1.4;margin:6px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.opt{min-height:52px;border:2px solid rgba(243,240,230,.6);background:rgba(255,255,255,.06);color:var(--chalk);border-radius:14px;font:700 21px Kalam,cursive;cursor:pointer;padding:6px 10px}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.opt.ok{border-color:var(--ok);background:rgba(134,226,154,.22)}
+.opt.no{border-color:var(--bad);background:rgba(255,154,138,.16);text-decoration:line-through;animation:shake .35s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:1.5em;font-size:19px;margin:12px 0 0}
+.fb.good{color:var(--ok)}.fb.hint{color:#ffe066}
+.replay{margin-top:6px;min-height:40px;border:1.5px solid rgba(243,240,230,.5);background:transparent;color:var(--chalk);border-radius:10px;padding:4px 12px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.score{text-align:center;margin:30px 0}
+.score .n{font:800 clamp(56px,10vw,96px)/1 "Baloo 2",sans-serif;color:#ffe066}
+.controls{display:flex;align-items:center;gap:12px;margin-top:14px}
+.nav{min-height:52px;min-width:110px;border:0;border-radius:14px;font:800 18px "Baloo 2",sans-serif;cursor:pointer;padding:6px 20px}
+#back{background:var(--card);border:1.5px solid var(--line)}
+#next{background:var(--saffron);color:#231403;margin-left:auto}
+#next:disabled{opacity:.45;cursor:not-allowed}
+.prog{flex:1;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:14px;color:var(--soft);font-weight:700}
+.pbar{width:100%;max-width:340px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .3s}
+.tmouth-open{opacity:0}
+.talking .tmouth-open{opacity:1;animation:talk .2s infinite alternate}
+.talking .tmouth-closed{opacity:0}
+.tmouth-open,.teyes,.thead-g{transform-box:fill-box;transform-origin:center}
+.teyes{animation:blink 4.6s infinite}
+.talking .thead-g{animation:bob 1.4s ease-in-out infinite}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1.05)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bob{50%{transform:rotate(-2deg) translateY(-1px)}}
+.start{position:fixed;inset:0;background:rgba(20,16,10,.72);display:grid;place-items:center;z-index:9;padding:20px}
+.start .box{background:var(--card);border-radius:22px;max-width:440px;padding:26px;text-align:center;border:2px solid var(--saffron)}
+.start h2{font:800 30px/1.1 "Baloo 2",sans-serif;margin:6px 0 8px}
+.start p{margin:0 0 16px;color:var(--soft)}
+.start .nav{background:var(--saffron);color:#231403;width:100%}
+.novoice{font-size:13px;color:var(--soft);margin-top:8px}
+@media(max-width:760px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .teacher{position:static;display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px}
+ .tname{margin:0;font-size:14px}
+ .tfig{grid-row:1}
+ .bubble{font-size:16px;min-height:0}
+ .bubble::before{top:18px;left:-11px;margin:0;border:10px solid transparent;border-left:0;border-right:11px solid var(--saffron)}
+ .say-row{grid-column:1/-1}
+ .board{border-width:10px;min-height:0}
+ .nav{min-width:88px;padding:6px 14px}
+}
+@media(min-width:1500px){.wrap{zoom:1.15}}
+@media(min-width:1800px){.wrap{zoom:1.3}}
+@media(min-width:2300px){.wrap{zoom:1.55}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.eq div{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <h1><small>Class 6 Maths · Chapter 6</small>Integers with Akshatha Ma'am</h1>
+  <div class="tools">
+   <a class="tbtn" href="index.html">All chapters</a>
+   <button class="tbtn" id="vtog" aria-pressed="true">Voice on</button>
+   <select id="speed" aria-label="Speaking speed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.12">Quick</option></select>
+  </div>
+ </header>
+ <nav class="chips" id="chips" aria-label="Lessons"></nav>
+ <main class="stage">
+  <aside class="teacher" id="teacher">
+   <div class="tfig">
+   <svg class="tsvg" viewBox="0 0 200 222" role="img" aria-label="Akshatha Ma'am, your teacher">
+    <circle cx="100" cy="112" r="98" fill="#f6d9a8" opacity=".55"/>
+    <path d="M28 222C32 172 60 150 100 150s68 22 72 72Z" fill="#0f766e"/>
+    <path d="M60 156c20 26 32 46 36 66h17c-8-26-22-48-38-68Z" fill="#e8870e"/>
+    <path d="M150 214c14-30 22-62 10-98" stroke="#0f766e" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <rect x="152" y="76" width="7" height="22" rx="2" fill="#fff" transform="rotate(14 155 87)"/>
+    <circle cx="159" cy="104" r="11" fill="#c08155"/>
+    <rect x="88" y="126" width="24" height="30" rx="9" fill="#b0714a"/>
+    <path d="M84 150q16 18 32 0" fill="#b0714a"/>
+    <g class="thead-g">
+     <circle cx="100" cy="36" r="19" fill="#1d1410"/>
+     <ellipse cx="100" cy="88" rx="50" ry="54" fill="#1d1410"/>
+     <circle cx="55" cy="96" r="8" fill="#c08155"/><circle cx="145" cy="96" r="8" fill="#c08155"/>
+     <circle cx="55" cy="108" r="4" fill="#f2c14e"/><circle cx="145" cy="108" r="4" fill="#f2c14e"/>
+     <ellipse cx="100" cy="96" rx="42" ry="47" fill="#c98a5e"/>
+     <path d="M57 86c2-30 26-40 43-40 20 0 42 10 43 40-12-18-30-24-43-18-12-6-31 0-43 18Z" fill="#1d1410"/>
+     <circle cx="78" cy="112" r="7" fill="#e5816b" opacity=".3"/><circle cx="122" cy="112" r="7" fill="#e5816b" opacity=".3"/>
+     <path d="M74 82q10-6 19 0M107 82q9-6 19 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <g class="teyes"><ellipse cx="84" cy="96" rx="4" ry="5" fill="#1d1410"/><ellipse cx="116" cy="96" rx="4" ry="5" fill="#1d1410"/></g>
+     <g fill="none" stroke="#3b2a20" stroke-width="2.5"><circle cx="84" cy="96" r="12"/><circle cx="116" cy="96" r="12"/><path d="M96 95h8"/></g>
+     <circle cx="100" cy="74" r="3.2" fill="#d62828"/>
+     <path d="M100 102q-4 9 1 11" stroke="#9a5f3d" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+     <path class="tmouth-closed" d="M88 122q12 10 24 0" stroke="#7a2e22" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <ellipse class="tmouth-open" cx="100" cy="124" rx="9" ry="7" fill="#6b1f17"/>
+    </g>
+   </svg>
+   <div class="tname">Akshatha Ma'am</div>
+   </div>
+   <div class="bubble" id="bubble" aria-live="polite"></div>
+   <div class="say-row"><button class="tbtn" id="again">Say it again</button><button class="tbtn" id="hush">Stop</button></div>
+  </aside>
+  <section>
+   <div class="board" id="board"></div>
+   <div class="controls">
+    <button class="nav" id="back">Back</button>
+    <div class="prog"><span id="ptxt"></span><div class="pbar"><i id="pfill"></i></div></div>
+    <button class="nav" id="next">Next</button>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="start" id="start"><div class="box">
+ <h2>Ready for class?</h2>
+ <p>Akshatha Ma'am will explain integers slowly, with pictures and examples. Turn your sound on, then press the button.</p>
+ <button class="nav" id="go">Start class</button>
+ <div class="novoice" id="novoice"></div>
+</div></div>
+<script>
+{
+const nl=(o)=>Object.assign({t:"nl"},o);
+const LESSONS=[
+{title:"What are integers?",steps:[
+ {say:"Hello! I am <b>Akshatha Ma'am</b>. Today we will learn about <b>integers</b>. Don't worry, we will go slowly, one small step at a time. Press <b>Next</b> whenever you are ready.",vis:{t:"hero"}},
+ {say:"You already know the counting numbers: 1, 2, 3, 4 and so on. Add zero, and we get the whole numbers. Now here is a puzzle for you. What is 3 − 5?",vis:{t:"big",html:"3 − 5 = <span class='p'>?</span>"}},
+ {say:"If you have 3 sweets, can you give away 5? With whole numbers, you get stuck! So we need new numbers that go <b>below zero</b>. These are the <b>negative numbers</b>: −1, −2, −3, and so on.",vis:{t:"big",html:"<span class='n'>… −3 −2 −1</span> 0 <span class='p'>1 2 3 …</span>"}},
+ {say:"You have seen them in real life. Look at the temperatures. Jaipur is 32 degrees <b>above</b> zero, so we write +32. Leh is 12 degrees <b>below</b> zero, so we write −12. The minus sign means below zero.",vis:{t:"thermo"}},
+ {say:"Heights work the same way. Sea level is zero. A bird flying 200 m above sea level is at +200. A fish swimming 50 m below sea level is at −50.",vis:{t:"sea"}},
+ {say:"Every situation has an opposite. Profit and loss. Deposit and withdrawal. Above and below. We use <b>plus</b> for one side and <b>minus</b> for the opposite side.",vis:{t:"table",head:["Situation","Integer"],rows:[["Profit of ₹500","+500"],["Loss of ₹500","−500"],["Deposit of ₹800","+800"],["Withdrawal of ₹800","−800"],["5°C above zero","+5"],["5°C below zero","−5"]]}},
+ {say:"So, <b>integers</b> are all these numbers together. The positive integers are 1, 2, 3 and so on. The negative integers are −1, −2, −3 and so on. And zero is special: it is <b>neither positive nor negative</b>.",vis:{t:"cards",items:[["Positive","1, 2, 3, 4, …"],["Negative","−1, −2, −3, −4, …"],["Zero","0 is neither positive nor negative"]]}},
+ {ask:"Your turn! A loss of ₹700 is written as…",opts:["+700","−700","700 + 0","0"],ans:1,hint:"Loss is the opposite of profit. Which sign do we use for the opposite side?",why:"A loss is the opposite of a profit, so we use the minus sign: −700."},
+ {ask:"A temperature of 5°C below zero is written as…",opts:["+5","5","−5","50"],ans:2,hint:"Below zero means we need the minus sign.",why:"Below zero means negative, so it is −5."},
+ {ask:"Which of these is neither positive nor negative?",opts:["1","−1","0","10"],ans:2,hint:"Think of the number that sits in the middle, between the positives and the negatives.",why:"Zero sits in the middle. It is neither positive nor negative."},
+ {ask:"If going 3 km up is +3, then going 3 km down is…",opts:["+3","−3","0","3 + 3"],ans:1,hint:"Down is the opposite of up.",why:"Down is the opposite of up, so it gets the minus sign: −3."},
+ {say:"Wonderful work! Here is what we learnt in this lesson. When you are ready, press Next to start the number line.",vis:{t:"recap",items:["Negative numbers are numbers below zero, like −1, −2, −3.","We use + and − for opposite situations: profit and loss, above and below.","Integers = negative numbers, zero, and positive numbers.","Zero is neither positive nor negative."]}}
+]},
+{title:"The number line",steps:[
+ {say:"Let us draw the home of the integers: the <b>number line</b>. First, draw a straight line and mark a point in the middle. We call it <b>zero</b>.",vis:nl({only:"zero",hl:[0]})},
+ {say:"Now, to the <b>right</b> of zero, we mark points at equal distances: 1, 2, 3, 4, 5. These are the <b>positive integers</b>. I have written them in orange chalk.",vis:nl({only:"pos"})},
+ {say:"To the <b>left</b> of zero, at the same equal distances, we mark −1, −2, −3, −4, −5. These are the <b>negative integers</b>, in blue chalk.",vis:nl({})},
+ {say:"Look carefully. 3 is three steps to the right of zero. −3 is three steps to the left. Same distance, opposite sides! That is why 3 and −3 are called <b>opposites</b>.",vis:nl({dist:[-3,3],hl:[-3,3]})},
+ {ask:"On the number line, where is −4?",opts:["Left of 0","Right of 0","At 0"],ans:0,vis:nl({}),hint:"Negative numbers live on one side of zero. Which colour are they in?",why:"All negative numbers are to the left of zero, so −4 is on the left."},
+ {ask:"Which integer is marked with the question mark?",opts:["2","−2","−3","3"],ans:1,vis:nl({pt:-2,hide:[-2]}),hint:"Count the steps from zero. Is the point to the left or right?",why:"The point is 2 steps to the left of zero, so it is −2."},
+ {ask:"What is the opposite of −7?",opts:["−7","0","7","−6"],ans:2,hint:"The opposite is the same distance from zero, on the other side.",why:"−7 is 7 steps left of zero. Its opposite is 7 steps right: 7."},
+ {say:"Excellent! Remember these points about the number line.",vis:{t:"recap",items:["Zero sits in the middle of the number line.","Positive integers are to the right of zero.","Negative integers are to the left of zero.","A number and its opposite are the same distance from zero, like 3 and −3."]}}
+]},
+{title:"Bigger or smaller?",steps:[
+ {say:"Here is the <b>golden rule</b> of the number line. The number on the <b>right</b> is always <b>bigger</b>. The number on the <b>left</b> is always <b>smaller</b>.",vis:{t:"big",html:"<span class='n'>smaller ←</span> &nbsp; <span class='p'>→ bigger</span>"}},
+ {say:"Let us check with numbers you know. 5 is to the right of 3. So 5 is greater than 3. We write 5 > 3.",vis:nl({hl:[3,5]})},
+ {say:"Now the tricky one. Which is bigger, −2 or −5? Look at the line: −2 is to the <b>right</b> of −5. So −2 is bigger! We write −2 > −5.",vis:nl({hl:[-5,-2]})},
+ {say:"Does that feel strange? Think about the cold. −2 degrees is warmer than −5 degrees. Or think about money. Owing ₹2 is better than owing ₹5. So −2 is greater than −5.",vis:{t:"cards",items:[["Cold","−2°C is warmer than −5°C"],["Money","Owing ₹2 is better than owing ₹5"],["So","−2 > −5"]]}},
+ {say:"Three facts to remember. Every positive number is greater than zero. Zero is greater than every negative number. So every positive number is greater than every negative number.",vis:{t:"eq",lines:["5 > 0","0 > −5","5 > −5","<span class='c'>positive &gt; zero &gt; negative</span>"]}},
+ {say:"A quick trick for negatives: the bigger the number after the minus sign, the <b>smaller</b> it really is. −100 is much smaller than −1, because it is much further to the left.",vis:{t:"big",html:"<span class='n'>−100</span> &lt; <span class='n'>−1</span>"}},
+ {ask:"Which sign goes in the box?  −3 ☐ −8",opts:[">","<","="],ans:0,vis:nl({min:-9,max:1,hl:[-8,-3]}),hint:"Which one is further to the right on the number line?",why:"−3 is to the right of −8, so −3 > −8."},
+ {ask:"Which sign goes in the box?  0 ☐ −6",opts:[">","<","="],ans:0,hint:"Zero is greater than every negative number.",why:"Zero is to the right of −6, so 0 > −6."},
+ {ask:"Which sign goes in the box?  −15 ☐ 2",opts:[">","<","="],ans:1,hint:"A negative number is always smaller than a positive number.",why:"Every negative number is smaller than every positive number, so −15 < 2."},
+ {ask:"Leh is −12°C, Shimla is −4°C and Srinagar is −7°C. Which place is the coldest?",opts:["Leh","Shimla","Srinagar"],ans:0,vis:{t:"thermo",only:["Leh","Shimla","Srinagar"]},hint:"The coldest place has the smallest temperature, the one furthest to the left.",why:"−12 is the smallest of the three, so Leh is the coldest."},
+ {ask:"Arrange in increasing order (smallest first): 3, −2, 0, −5",opts:["−2, −5, 0, 3","−5, −2, 0, 3","0, −2, 3, −5","3, 0, −2, −5"],ans:1,vis:nl({hl:[3,-2,0,-5]}),hint:"Read the number line from left to right.",why:"From left to right on the number line: −5, −2, 0, 3."},
+ {ask:"Which integers lie between −3 and 2?",opts:["−3, −2, −1, 0, 1, 2","−2, −1, 0, 1","−2, −1, 1","−1, 0, 1"],ans:1,vis:nl({hl:[-3,2]}),hint:"'Between' means we do not include −3 and 2 themselves.",why:"Between −3 and 2 we have −2, −1, 0 and 1."},
+ {say:"You are getting really good at this! Here is the summary.",vis:{t:"recap",items:["On the number line, right is bigger, left is smaller.","−2 > −5, because −2 is further to the right.","Positive > zero > negative.","For negatives: the bigger the number after the minus sign, the smaller the value."]}}
+]},
+{title:"Absolute value",steps:[
+ {say:"The <b>absolute value</b> of a number is simply its <b>distance from zero</b>. Distance is never negative. You can't walk minus 4 steps!",vis:nl({dist:[-4,4],hl:[-4,4]})},
+ {say:"We write absolute value with two straight bars. |−4| is read as: absolute value of −4. Since −4 is 4 steps from zero, |−4| = 4.",vis:{t:"eq",lines:["|−4| = 4","<span class='c'>−4 is 4 steps away from 0</span>"]}},
+ {say:"And |4| is also 4, because 4 is also 4 steps from zero. What about zero? Zero is no steps away from itself, so |0| = 0.",vis:{t:"eq",lines:["|4| = 4","|−4| = 4","|0| = 0"]}},
+ {say:"So here is the shortcut: to find the absolute value, just <b>drop the minus sign</b>. |−25| = 25. |17| = 17.",vis:{t:"eq",lines:["|−25| = 25","|17| = 17"]}},
+ {ask:"What is |−9|?",opts:["−9","9","0","19"],ans:1,hint:"How many steps is −9 from zero?",why:"−9 is 9 steps from zero, so |−9| = 9."},
+ {ask:"What is |15|?",opts:["−15","15","0","5"],ans:1,hint:"15 is already positive. How far is it from zero?",why:"15 is 15 steps from zero, so |15| = 15."},
+ {ask:"What is |−2| + |3|?",opts:["1","−5","5","−1"],ans:2,hint:"First find each absolute value. Then add them.",why:"|−2| = 2 and |3| = 3, so 2 + 3 = 5."},
+ {say:"Well done! Absolute value is easy once you think of it as distance.",vis:{t:"recap",items:["Absolute value = distance from zero.","It is never negative.","|−4| = 4 and |4| = 4.","Shortcut: drop the minus sign."]}}
+]},
+{title:"Adding on the line",steps:[
+ {say:"Meet <b>Tara the frog</b>. She lives on the number line. To add, Tara follows two simple moves. Adding a <b>positive</b> number means jump <b>right</b>. Adding a <b>negative</b> number means jump <b>left</b>.",vis:nl({start:0,note:"+ means jump right  ·  − means jump left"})},
+ {say:"Let us try 3 + 2. Tara starts at 3. Plus 2 means two jumps to the right. One, two. She lands on 5. So 3 + 2 = 5.",vis:nl({start:3,jump:2,note:"3 + 2"})},
+ {say:"Now 3 + (−4). Start at 3. Adding −4 means four jumps to the <b>left</b>. One, two, three, four. She lands on −1. So 3 + (−4) = −1.",vis:nl({start:3,jump:-4,note:"3 + (−4)"})},
+ {say:"Next, (−2) + (−3). Start at −2. Adding −3 means three jumps left. She lands on −5. So (−2) + (−3) = −5.",vis:nl({start:-2,jump:-3,note:"(−2) + (−3)"})},
+ {say:"Last one: (−2) + 6. Start at −2. Six jumps to the right. She crosses zero and lands on 4. So (−2) + 6 = 4.",vis:nl({start:-2,jump:6,note:"(−2) + 6"})},
+ {ask:"Tara is at −1 and jumps 4 steps to the right. Where does she land?",opts:["−5","3","4","−3"],ans:1,vis:nl({start:-1,note:"(−1) + 4"}),reveal:nl({start:-1,jump:4,note:"(−1) + 4"}),hint:"Right means the numbers get bigger. Count four steps from −1.",why:"From −1, four steps right: 0, 1, 2, 3. She lands on 3."},
+ {ask:"Use the number line: (−3) + (−2) = ?",opts:["−1","5","−5","1"],ans:2,vis:nl({start:-3,note:"(−3) + (−2)"}),reveal:nl({start:-3,jump:-2,note:"(−3) + (−2)"}),hint:"Start at −3. Adding a negative number means jumping left.",why:"From −3, two jumps left: −4, −5. So the answer is −5."},
+ {ask:"Use the number line: 5 + (−5) = ?",opts:["10","0","−10","5"],ans:1,vis:nl({start:5,note:"5 + (−5)"}),reveal:nl({start:5,jump:-5,note:"5 + (−5)"}),hint:"Start at 5 and jump 5 steps to the left.",why:"Five jumps left from 5 brings Tara back to 0."},
+ {ask:"Tara is at 5. To reach −3, which way does she jump, and how many steps?",opts:["8 steps left","8 steps right","2 steps left","3 steps left"],ans:0,vis:nl({min:-5,max:6,start:5,hl:[-3]}),reveal:nl({min:-5,max:6,start:5,jump:-8,note:"5 + (−8) = −3"}),hint:"−3 is to the left of 5. Count the steps: 5 to 0, then 0 to −3.",why:"5 steps to reach 0, then 3 more to reach −3: 8 steps to the left."},
+ {say:"Hop hop! Tara is proud of you. Here is the summary.",vis:{t:"recap",items:["Start at the first number.","Adding a positive number: jump right.","Adding a negative number: jump left.","Where you land is the answer."]}}
+]},
+{title:"Adding: the rules",steps:[
+ {say:"Jumping is great for small numbers. But what about (−37) + (−53)? That's a lot of jumping! So we use <b>two rules</b> instead.",vis:{t:"big",html:"<span class='n'>(−37)</span> + <span class='n'>(−53)</span> = ?"}},
+ {say:"<b>Rule 1. Same signs:</b> add the numbers and keep the common sign. For example, (+15) + (+23) = +38. And for (−37) + (−53), both are negative, so add 37 and 53 to get 90 and keep the minus sign. The answer is −90.",vis:{t:"eq",lines:["(+15) + (+23) = +38","(−37) + (−53)","<span class='c'>37 + 53 = 90, both negative</span>","= −90"]}},
+ {say:"<b>Rule 2. Different signs:</b> subtract the smaller number from the bigger one, ignoring the signs. Then keep the sign of the bigger one. For (−49) + 15: 49 − 15 = 34. The bigger number, 49, was negative. So the answer is −34.",vis:{t:"eq",lines:["(−49) + 15","<span class='c'>49 − 15 = 34</span>","<span class='c'>49 is bigger, and it was negative</span>","= −34"]}},
+ {say:"Why does this work? Think of a <b>tug of war</b>. 49 children pull to the left, 15 pull to the right. The left team wins by 34. So the answer is 34 to the left, which is −34.",vis:{t:"cards",items:[["Left team","49 children pull left (−49)"],["Right team","15 children pull right (+15)"],["Result","Left wins by 34 → −34"]]}},
+ {say:"One more: 46 + (−13). Different signs, so subtract: 46 − 13 = 33. The bigger number, 46, is positive. So the answer is +33.",vis:{t:"eq",lines:["46 + (−13)","<span class='c'>46 − 13 = 33, 46 is positive</span>","= 33"]}},
+ {say:"Here is an easy way to remember. Same signs? They are on the same team, so <b>add</b>. Different signs? They are pulling against each other, so <b>subtract</b>, and the winner's sign goes on the answer.",vis:{t:"cards",items:[["Same signs","Add the numbers. Keep the sign."],["Different signs","Subtract. Use the sign of the bigger number."]]}},
+ {ask:"(−25) + (−11) = ?",opts:["−14","36","−36","14"],ans:2,hint:"Same signs: add 25 and 11, and keep the sign.",why:"Both are negative: 25 + 11 = 36, keep the minus sign. The answer is −36."},
+ {ask:"(−18) + 30 = ?",opts:["−12","12","48","−48"],ans:1,hint:"Different signs: subtract 30 − 18. Which number is bigger?",why:"30 − 18 = 12, and 30 is positive, so the answer is 12."},
+ {ask:"40 + (−65) = ?",opts:["25","−25","105","−105"],ans:1,hint:"Different signs: 65 − 40. The bigger number, 65, is negative.",why:"65 − 40 = 25, and 65 was negative, so the answer is −25."},
+ {ask:"(−7) + 7 = ?",opts:["14","−14","0","7"],ans:2,hint:"Equal teams pulling in opposite directions…",why:"7 − 7 = 0. Equal pulls cancel out."},
+ {ask:"(−120) + 45 = ?",opts:["−75","75","−165","165"],ans:0,hint:"Different signs: 120 − 45. Which sign wins?",why:"120 − 45 = 75, and 120 was negative, so the answer is −75."},
+ {say:"Brilliant! You can now add any integers, big or small.",vis:{t:"recap",items:["Same signs: add, keep the common sign.","Different signs: subtract, take the sign of the bigger number.","Think of a tug of war.","A number plus its opposite is 0."]}}
+]},
+{title:"Properties of addition",steps:[
+ {say:"Integers follow some neat rules when we add them. First, <b>closure</b>: when you add any two integers, the answer is always an integer.",vis:{t:"eq",lines:["5 + 9 = 14","(−7) + 3 = −4","<span class='c'>always an integer!</span>"]}},
+ {say:"<b>Commutative property</b>: the order does not matter. 5 + (−3) is 2, and (−3) + 5 is also 2.",vis:{t:"eq",lines:["5 + (−3) = 2","(−3) + 5 = 2","<span class='c'>a + b = b + a</span>"]}},
+ {say:"<b>Associative property</b>: when adding three integers, the grouping does not matter. Both ways, we get the same answer.",vis:{t:"eq",lines:["[(−3) + 5] + (−2) = 2 + (−2) = 0","(−3) + [5 + (−2)] = (−3) + 3 = 0","<span class='c'>(a + b) + c = a + (b + c)</span>"]}},
+ {say:"<b>Additive identity</b>: adding zero changes nothing. (−11) + 0 = −11. So zero is called the <b>additive identity</b>.",vis:{t:"eq",lines:["(−11) + 0 = −11","8 + 0 = 8","<span class='c'>a + 0 = a</span>"]}},
+ {say:"<b>Additive inverse</b>: every integer has a partner that brings it back to zero. 6 + (−6) = 0. So −6 is the additive inverse of 6, and 6 is the additive inverse of −6.",vis:nl({dist:[-6,6],min:-7,max:7,hl:[-6,6]})},
+ {say:"Finally, <b>successor</b> and <b>predecessor</b>. The successor is the next number, one more. The predecessor is the number just before, one less. On the number line, the successor of −9 is −8, and the predecessor of −9 is −10.",vis:nl({min:-12,max:-6,hl:[-10,-9,-8],note:"predecessor ← −9 → successor"})},
+ {ask:"What is the additive inverse of −11?",opts:["−11","0","11","−1"],ans:2,hint:"Which number added to −11 gives zero?",why:"(−11) + 11 = 0, so the additive inverse is 11."},
+ {ask:"What is the successor of −1?",opts:["−2","0","1","−1"],ans:1,hint:"The successor is one more: move one step right.",why:"One step right of −1 is 0."},
+ {ask:"What is the predecessor of −100?",opts:["−99","−101","100","−1000"],ans:1,hint:"The predecessor is one less: move one step left.",why:"One step left of −100 is −101."},
+ {ask:"4 + (−9) = (−9) + 4. Which property is this?",opts:["Closure","Commutative","Associative","Additive identity"],ans:1,hint:"The order of the numbers has been swapped.",why:"Swapping the order and getting the same answer is the commutative property."},
+ {say:"Superb! These properties make adding much easier.",vis:{t:"recap",items:["Closure: integer + integer = integer.","Commutative: a + b = b + a.","Associative: (a + b) + c = a + (b + c).","Identity: a + 0 = a. Inverse: a + (−a) = 0.","Successor = one more, predecessor = one less."]}}
+]},
+{title:"Subtraction",steps:[
+ {say:"Subtraction has one magic trick. <b>To subtract an integer, add its opposite.</b> That's it! a − b is the same as a + (the opposite of b).",vis:{t:"big",html:"a − b = a + (<span class='n'>−b</span>)"}},
+ {say:"Let's check with numbers you know. 9 − 5 = 4. Using the trick: 9 + (−5). Different signs, 9 − 5 = 4. Same answer!",vis:{t:"eq",lines:["9 − 5","= 9 + (−5)","= 4"]}},
+ {say:"Now the interesting one: 3 − (−7). The opposite of −7 is +7. So 3 − (−7) becomes 3 + 7 = 10. Taking away a debt is like getting money!",vis:{t:"eq",lines:["3 − (−7)","= 3 + 7","= 10","<span class='c'>minus a minus becomes plus</span>"]}},
+ {say:"On the number line: −7 − (−10). Change it to −7 + 10. Tara starts at −7 and jumps 10 steps right. She lands on 3.",vis:nl({min:-10,max:5,start:-7,jump:10,note:"−7 − (−10) = −7 + 10"})},
+ {say:"And −4 − 8. Change it to −4 + (−8). Same signs: 4 + 8 = 12, keep the minus. The answer is −12.",vis:{t:"eq",lines:["−4 − 8","= −4 + (−8)","= −12"]}},
+ {say:"A real-life example. One day in January, Srinagar was −5°C and Chennai was 31°C. What was the difference? 31 − (−5) = 31 + 5 = 36 degrees!",vis:{t:"eq",lines:["Chennai 31°C, Srinagar −5°C","31 − (−5)","= 31 + 5","= 36 degrees"]}},
+ {say:"Careful! Subtraction is <b>not</b> commutative. 5 − 3 = 2, but 3 − 5 = −2. The order matters.",vis:{t:"eq",lines:["5 − 3 = 2","3 − 5 = −2","<span class='c'>not the same!</span>"]}},
+ {ask:"8 − (−3) = ?",opts:["5","11","−11","−5"],ans:1,hint:"Change the subtraction to adding the opposite: 8 + 3.",why:"8 − (−3) = 8 + 3 = 11."},
+ {ask:"(−6) − 4 = ?",opts:["−2","2","−10","10"],ans:2,hint:"Change it to (−6) + (−4). Same signs…",why:"(−6) + (−4): both negative, 6 + 4 = 10, so −10."},
+ {ask:"(−2) − (−9) = ?",opts:["7","−11","11","−7"],ans:0,hint:"Minus a negative becomes plus: (−2) + 9.",why:"(−2) + 9: different signs, 9 − 2 = 7, and 9 is positive. So 7."},
+ {ask:"Subtract (−20) from 15. That means 15 − (−20) = ?",opts:["−5","5","35","−35"],ans:2,hint:"15 − (−20) = 15 + 20.",why:"15 + 20 = 35."},
+ {say:"Fantastic! Subtraction is just addition in disguise.",vis:{t:"recap",items:["To subtract, add the opposite.","a − (−b) = a + b.","Subtraction is not commutative: 5 − 3 ≠ 3 − 5.","Change it to addition, then use the addition rules."]}}
+]},
+{title:"Final challenge",final:true,steps:[
+ {say:"Time for the <b>final challenge</b>! Eight questions from the whole chapter. Take your time. If you get stuck, I will give you a hint.",vis:{t:"big",html:"<span class='p'>8</span> questions"}},
+ {ask:"A withdrawal of ₹2500 is written as…",opts:["+2500","−2500","2500 + 0","0"],ans:1,hint:"A withdrawal is the opposite of a deposit.",why:"A withdrawal is the opposite of a deposit, so −2500."},
+ {ask:"Which is greater: −10 or −1?",opts:["−10","−1","They are equal"],ans:1,hint:"Which one is further to the right on the number line?",why:"−1 is to the right of −10, so −1 is greater."},
+ {ask:"|−23| = ?",opts:["−23","23","0","32"],ans:1,hint:"Absolute value is the distance from zero.",why:"−23 is 23 steps from zero, so |−23| = 23."},
+ {ask:"(−14) + 9 = ?",opts:["−5","5","−23","23"],ans:0,hint:"Different signs: subtract 14 − 9. Which sign wins?",why:"14 − 9 = 5, and 14 was negative, so −5."},
+ {ask:"(−6) + (−9) = ?",opts:["3","−3","15","−15"],ans:3,hint:"Same signs: add and keep the minus.",why:"6 + 9 = 15, both negative, so −15."},
+ {ask:"7 − (−8) = ?",opts:["−1","1","15","−15"],ans:2,hint:"Minus a negative becomes plus.",why:"7 − (−8) = 7 + 8 = 15."},
+ {ask:"What is the additive inverse of 45?",opts:["45","0","−45","54"],ans:2,hint:"Which number added to 45 gives zero?",why:"45 + (−45) = 0, so the additive inverse is −45."},
+ {ask:"A bus goes 30 km north (+30), then 50 km south. Where is it now?",opts:["20 km north","20 km south","80 km south","80 km north"],ans:1,hint:"Work out 30 + (−50).",why:"30 + (−50) = −20. Negative means south, so 20 km south."},
+ {say:"",vis:{t:"score"}}
+]}
+];
+
+const $=s=>document.querySelector(s);
+const board=$("#board"),bubble=$("#bubble"),teacher=$("#teacher");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let li=0,si=0,voiceOn=true,rate=1,curNL=null;
+const SCORE_SAY="Well done! You have finished the whole integers chapter. Look at your score on the board. If you missed some questions, you can go back to any lesson and practise again.";
+let store={};try{store=JSON.parse(localStorage.getItem("int6")||"{}")}catch(e){}
+store.done=store.done||{};store.ans=store.ans||{};
+const save=()=>{try{localStorage.setItem("int6",JSON.stringify(store))}catch(e){}};
+const fmt=k=>k<0?"−"+(-k):String(k);
+const PRAISE=["Correct! ","Very good! ","Excellent! ","Well done! ","Super! ","That's right! "];
+
+/* ---------- voice: pre-recorded clips, browser voice only as a fallback ---------- */
+const hasTTS="speechSynthesis" in window;
+let tok=0,audio=null,lastKey="",lastText="";
+const praiseFor=(l,s)=>PRAISE[(l*7+s)%PRAISE.length];
+function toSpeech(h){
+ let s=h.replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/−/g,"-");
+ s=s.replace(/\|\s*(-?\d+)\s*\|/g," absolute value of $1 ")
+  .replace(/₹\s?(\d+)/g,"$1 rupees").replace(/°C/g," degrees").replace(/(\d)\s?km\b/g,"$1 kilometres").replace(/(\d)\s?m\b/g,"$1 metres")
+  .replace(/☐/g," blank ").replace(/…|\.\.\./g,", ").replace(/[←→]/g,", ")
+  .replace(/(^|[^\w])-(\d)/g,"$1 minus $2").replace(/(\w)\s*-\s*(\w)/g,"$1 minus $2")
+  .replace(/\+/g," plus ").replace(/≠/g," is not equal to ").replace(/=/g," equals ")
+  .replace(/\s>\./g," the greater than sign.").replace(/\s<\./g," the less than sign.").replace(/\s=\./g," the equals sign.").replace(/\s>\s/g," is greater than ").replace(/\s<\s/g," is less than ").replace(/[()\[\]]/g," ").replace(/\s-\s/g," minus ").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1");
+ return s.trim();
+}
+function stop(){tok++;if(audio){audio.onended=audio.onerror=null;audio.pause()}if(hasTTS)speechSynthesis.cancel();teacher.classList.remove("talking")}
+function tts(h,my){
+ if(!hasTTS||my!==tok){teacher.classList.remove("talking");return}
+ const parts=(toSpeech(h).match(/[^.!?]+[.!?]*/g)||[]).map(p=>p.trim()).filter(Boolean);
+ let left=parts.length;if(!left){teacher.classList.remove("talking");return}
+ parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="en-IN";u.rate=rate*.92;
+  u.onend=u.onerror=()=>{if(my===tok&&--left<=0)teacher.classList.remove("talking")};speechSynthesis.speak(u)});
+}
+function speak(h,key){
+ stop();lastText=h;lastKey=key;if(!voiceOn||!h)return;
+ const my=tok;teacher.classList.add("talking");
+ audio=new Audio("a/"+key+".mp3");audio.preservesPitch=true;audio.playbackRate=rate;
+ audio.onended=()=>{if(my===tok)teacher.classList.remove("talking")};
+ audio.onerror=()=>tts(h,my);
+ audio.play().catch(e=>{if(e&&e.name==="NotAllowedError")teacher.classList.remove("talking");else tts(h,my)});
+}
+
+/* ---------- visuals ---------- */
+const CITIES=[["Jaipur",32],["Agra",22],["Shimla",-4],["Srinagar",-7],["Leh",-12]];
+function visHTML(v){
+ switch(v.t){
+ case "hero":return `<div class="big" style="margin-top:56px"><span class="n">… −3 −2 −1</span> 0 <span class="p">1 2 3 …</span></div><p style="text-align:center;font-size:22px;margin:0">Chapter 6 · Integers</p>`;
+ case "big":return `<div class="big">${v.html}</div>`;
+ case "eq":return `<div class="eq">${v.lines.map((l,i)=>`<div style="animation-delay:${i*.7}s">${l}</div>`).join("")}</div>`;
+ case "table":return `<table class="tbl"><tr>${v.head.map(h=>`<th>${h}</th>`).join("")}</tr>${v.rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1][0]==="−"?"n":"p"}" style="color:var(--${r[1][0]==="−"?"neg":"pos"})">${r[1]}</td></tr>`).join("")}</table>`;
+ case "cards":return `<div class="cards">${v.items.map(c=>`<div class="card"><h3>${c[0]}</h3>${c[1]}</div>`).join("")}</div>`;
+ case "recap":return `<p class="lt">Remember</p><ul class="recap">${v.items.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ case "thermo":{const rows=CITIES.filter(c=>!v.only||v.only.includes(c[0]));return `<div class="thead"><span></span><span>below 0</span><span>above 0</span><span></span></div><div class="thermo">${rows.map(([n,t])=>`<div class="trow"><span>${n}</span><span class="neg">${t<0?`<i class="bar" style="width:${-t/32*100}%"></i>`:""}</span><span class="pos">${t>0?`<i class="bar" style="display:block;width:${t/32*100}%"></i>`:""}</span><span class="v" style="color:var(--${t<0?"neg":"pos"})">${t>0?"+":""}${fmt(t)}°C</span></div>`).join("")}</div>`}
+ case "sea":return `<svg viewBox="0 0 420 250" style="width:100%;max-height:300px" role="img" aria-label="A bird above sea level and a fish below sea level">
+  <rect x="0" y="0" width="420" height="125" fill="#3a6e8f" opacity=".35"/><rect x="0" y="125" width="420" height="125" fill="#1b4f72" opacity=".75"/>
+  <path d="M0 125q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#bfe6ff" stroke-width="3"/>
+  <text x="410" y="118" text-anchor="end" class="note">sea level = 0</text>
+  <path d="M110 40q14-14 28 0q14-14 28 0" fill="none" stroke="#f3f0e6" stroke-width="4" stroke-linecap="round"/>
+  <text x="180" y="44" class="note" style="text-anchor:start;fill:var(--pos)">+200 m</text>
+  <line x1="138" y1="52" x2="138" y2="122" stroke="#ffe066" stroke-dasharray="5 5" stroke-width="2"/>
+  <g transform="translate(250 200)"><ellipse rx="24" ry="12" fill="#ffb057"/><path d="M22 0l16-12v24z" fill="#ffb057"/><circle cx="-12" cy="-3" r="3" fill="#1d1410"/></g>
+  <text x="290" y="236" class="note" style="text-anchor:start;fill:var(--neg)">−50 m</text>
+  <line x1="250" y1="186" x2="250" y2="128" stroke="#ffe066" stroke-dasharray="5 5" stroke-width="2"/></svg>`;
+ case "nl":return `<div class="nl"></div>${v.jump?`<button class="replay" id="replay">Watch again</button>`:""}`;
+ case "score":{const L=LESSONS[li];let ok=0,tot=0;L.steps.forEach((s,i)=>{if(s.ask){tot++;const a=store.ans[li+"-"+i];if(a&&a.first)ok++}});return `<div class="score"><div class="n">${ok} / ${tot}</div><p style="font-size:24px;margin:8px 0">right on the first try</p><p style="font-size:20px">${ok===tot?"Perfect score! You are an integer champion.":ok>=tot-2?"Great job! Just a little more practice.":"Good effort! Go back to any lesson above and try again."}</p></div>`}
+ }return "";
+}
+function drawNL(box,v,anim){
+ const W=Math.max(280,box.clientWidth||600),H=150,min=v.min??-5,max=v.max??5,n=max-min,pad=24,st=(W-2*pad)/n,X=k=>pad+(k-min)*st,y=96;
+ const thin=st<30,hl=v.hl||[],end=v.start!=null&&v.jump?v.start+v.jump:null;
+ let o=`<line x1="${pad-16}" y1="${y}" x2="${W-pad+16}" y2="${y}" class="ax"/><path d="M${pad-18} ${y}l9-6v12zM${W-pad+18} ${y}l-9-6v12z" fill="var(--chalk)"/>`;
+ for(let k=min;k<=max;k++){
+  const shown=!v.only||k===0||(v.only==="pos"&&k>0);
+  if(!shown)continue;
+  o+=`<line x1="${X(k)}" y1="${y-8}" x2="${X(k)}" y2="${y+8}" class="tk"/>`;
+  const lab=!(v.hide||[]).includes(k)&&(!thin||k%2===0||hl.includes(k)||k===v.start||k===end);
+  if(lab)o+=`<text x="${X(k)}" y="${y+32}" class="lb ${k<0?"n":k>0?"p":""}">${fmt(k)}</text>`;
+ }
+ (v.dist||[]).forEach(d=>{const a=X(0),b=X(d);o+=`<path d="M${a} ${y-4}Q${(a+b)/2} ${y-60} ${b} ${y-4}" class="dist"/><text x="${(a+b)/2}" y="${y-38}" class="dl">${Math.abs(d)} steps</text>`});
+ hl.forEach(k=>o+=`<circle cx="${X(k)}" cy="${y}" r="10" class="hl"/>`);
+ if(v.pt!=null)o+=`<circle cx="${X(v.pt)}" cy="${y}" r="8" fill="#ffe066"/><text x="${X(v.pt)}" y="${y-18}" class="dl" style="font-size:22px">?</text>`;
+ if(v.note)o+=`<text x="${W/2}" y="20" class="note">${v.note}</text>`;
+ if(v.start!=null){
+  if(v.jump){const d=Math.sign(v.jump);for(let i=0;i<Math.abs(v.jump);i++){const a=X(v.start+i*d),b=X(v.start+(i+1)*d);o+=`<path pathLength="1" d="M${a} ${y-6}Q${(a+b)/2} ${y-44} ${b} ${y-6}" class="arc ${d>0?"r":"l"}" style="animation-delay:${i*.5}s"/>`}
+   o+=`<circle id="land" cx="${X(end)}" cy="${y}" r="13" class="land" style="opacity:${anim&&!reduce?0:1}"/>`;}
+  o+=`<text x="${X(v.start)}" y="${y+52}" class="dl" style="font-size:13px;fill:#cfe3d8">start</text>`;
+  const fx=anim&&!reduce?X(v.start):X(end??v.start);
+  o+=`<g id="frog" transform="translate(${fx} ${y-14})"><ellipse rx="11" ry="8" fill="#5ccf6a"/><circle cx="-5" cy="-7" r="4" fill="#fff"/><circle cx="5" cy="-7" r="4" fill="#fff"/><circle cx="-5" cy="-7" r="1.8" fill="#1d1410"/><circle cx="5" cy="-7" r="1.8" fill="#1d1410"/><path d="M-5 1q5 4 10 0" stroke="#1d1410" stroke-width="1.5" fill="none"/></g>`;
+ }
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="${anim&&!reduce&&v.jump?"go":""}" role="img" aria-label="Number line from ${fmt(min)} to ${fmt(max)}">${o}</svg>`;
+ box.dataset.w=W;
+ if(anim&&!reduce&&v.jump){
+  const frog=box.querySelector("#frog"),d=Math.sign(v.jump),T=Math.abs(v.jump);
+  for(let i=1;i<=T;i++)setTimeout(()=>{if(frog.isConnected)frog.setAttribute("transform",`translate(${X(v.start+i*d)} ${y-14})`)},i*500);
+  setTimeout(()=>{const l=box.querySelector("#land");if(l)l.style.opacity=1},T*500+250);
+ }
+}
+
+/* ---------- render ---------- */
+function step(){return LESSONS[li].steps[si]}
+function render(spk=true){
+ const L=LESSONS[li],s=step(),key=li+"-"+si,a=store.ans[key];
+ let html=`<p class="lt">Lesson ${li+1} · ${L.title}</p>`;
+ if(s.vis)html+=`<div class="vis">${visHTML(s.vis)}</div>`;
+ if(s.ask){
+  html+=`<div class="q"><p class="ask">${s.ask}</p><div class="opts">${s.opts.map((o,i)=>`<button class="opt${a&&a.done&&i===s.ans?" ok":""}" data-i="${i}" ${a&&a.done?"disabled":""}>${o}</button>`).join("")}</div><p class="fb${a&&a.done?" good":""}" id="fb" aria-live="polite">${a&&a.done?s.why:""}</p></div>`;
+ }
+ board.innerHTML=html;
+ curNL=null;
+ const box=board.querySelector(".nl");
+ if(box){curNL=(s.ask&&a&&a.done&&s.reveal)?s.reveal:s.vis;drawNL(box,curNL,spk)}
+ let text=s.ask||s.say,sk=key;
+ if(s.vis&&s.vis.t==="score"){text=SCORE_SAY;sk="score"}
+ bubble.innerHTML=s.ask?s.ask.replace("☐","__"):text;
+ $("#back").disabled=li===0&&si===0;
+ const last=si===L.steps.length-1;
+ $("#next").textContent=last?(li<LESSONS.length-1?"Next lesson":"All chapters"):"Next";
+ $("#next").disabled=!!(s.ask&&!(a&&a.done));
+ $("#ptxt").textContent=`Step ${si+1} of ${L.steps.length}`;
+ $("#pfill").style.width=((si+1)/L.steps.length*100)+"%";
+ if(last){store.done[li]=1;save()}
+ store.at=[li,si];save();
+ chips();
+ if(spk)speak(text,sk);
+}
+function chips(){
+ $("#chips").innerHTML=LESSONS.map((L,i)=>`<button class="chip${i===li?" on":""}${store.done[i]?" done":""}" data-l="${i}">${i+1}. ${L.title}</button>`).join("");
+ const on=$("#chips .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function go(d){
+ const L=LESSONS[li];
+ if(d>0){if(si<L.steps.length-1)si++;else if(li<LESSONS.length-1){li++;si=0}else{stop();location.href="index.html";return}}
+ else{if(si>0)si--;else if(li>0){li--;si=LESSONS[li].steps.length-1}}
+ render();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+board.addEventListener("click",e=>{
+ if(e.target.id==="replay"){const box=board.querySelector(".nl");if(box&&curNL)drawNL(box,curNL,true);return}
+ const b=e.target.closest(".opt");if(!b||b.disabled)return;
+ const s=step(),key=li+"-"+si,a=store.ans[key]||(store.ans[key]={tries:0}),i=+b.dataset.i,fb=$("#fb");
+ if(i===s.ans){
+  b.classList.add("ok");a.done=true;a.first=a.tries===0;
+  board.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+  const p=praiseFor(li,si);
+  fb.className="fb good";fb.innerHTML=p+s.why;bubble.innerHTML=p+s.why;speak(p+s.why,key+"-ok");
+  if(s.reveal){const box=board.querySelector(".nl");curNL=s.reveal;if(box)drawNL(box,s.reveal,true)}
+  $("#next").disabled=false;
+ }else{
+  b.classList.add("no");b.disabled=true;a.tries++;
+  if(a.tries===1){const t="Not quite. Here is a hint: "+s.hint;fb.className="fb hint";fb.innerHTML=t;bubble.innerHTML=t;speak(t,key+"-h")}
+  else{
+   a.done=true;a.first=false;
+   board.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j===s.ans)x.classList.add("ok")});
+   const t="That's alright. The answer is "+s.opts[s.ans]+". "+s.why;
+   fb.className="fb hint";fb.innerHTML=t;bubble.innerHTML=t;speak(t,key+"-r");
+   if(s.reveal){const box=board.querySelector(".nl");curNL=s.reveal;if(box)drawNL(box,s.reveal,true)}
+   $("#next").disabled=false;
+  }
+ }
+ save();
+});
+$("#next").onclick=()=>go(1);
+$("#back").onclick=()=>go(-1);
+$("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;li=+c.dataset.l;si=0;render()});
+$("#again").onclick=()=>speak(lastText,lastKey);
+$("#hush").onclick=stop;
+$("#vtog").onclick=e=>{voiceOn=!voiceOn;e.currentTarget.setAttribute("aria-pressed",voiceOn);e.currentTarget.textContent=voiceOn?"Voice on":"Voice off";if(!voiceOn)stop();else speak(lastText,lastKey)};
+$("#speed").onchange=e=>{rate=+e.target.value;if(audio)audio.playbackRate=rate};
+document.addEventListener("keydown",e=>{if(e.target.closest("select"))return;if(e.key==="ArrowRight"&&!$("#next").disabled)go(1);if(e.key==="ArrowLeft"&&!$("#back").disabled)go(-1)});
+const ro=new ResizeObserver(()=>{const box=board.querySelector(".nl");if(box&&curNL&&Math.abs(box.clientWidth-(+box.dataset.w||0))>20)drawNL(box,curNL,false)});
+ro.observe(board);
+if(Array.isArray(store.at)&&LESSONS[store.at[0]]&&LESSONS[store.at[0]].steps[store.at[1]]){li=store.at[0];si=store.at[1]}
+render(false);
+$("#go").textContent=(li||si)?"Continue class":"Start class";
+$("#go").onclick=()=>{$("#start").remove();render(true)};
+}
+</script>
+</body>
+</html>

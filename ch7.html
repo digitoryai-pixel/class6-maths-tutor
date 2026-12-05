@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fractions with Akshatha Ma'am</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient Class 6 classroom; one idea at a time, spoken slowly.
+   IDEA: a real Indian classroom — a teacher beside a wooden-framed chalkboard.
+   PICTURE: Akshatha Ma'am (talking, blinking) + the chalkboard where number lines animate.
+   COLOUR and TYPE: chalkboard green, wood brown, saffron accent; chalk orange = positive, chalk blue = negative. Baloo 2 / Nunito / Kalam chalk.
+   LAYOUT: lesson chips on top; teacher left, board right; Back/Next under. Stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead8,#15120d);--ink:light-dark(#2b2117,#f2e9db);--soft:light-dark(#6b5a45,#b9a98f);--card:light-dark(#fffaf0,#221d16);--line:light-dark(#e0cfb0,#3a3126);--saffron:#e8870e;--teal:#0f766e;--board:#1f4636;--chalk:#f3f0e6;--pos:#ffb057;--neg:#8fd3ff;--ok:#86e29a;--bad:#ff9a8a;--wood:#7a4e26}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+h1{font:800 clamp(26px,3.6vw,40px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
+h1 small{display:block;font:600 14px/1.3 Nunito,sans-serif;color:var(--soft);margin-bottom:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbtn,.tools select{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:15px}
+.tools select{max-width:190px;font-weight:600}
+a.tbtn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.tbtn[aria-pressed=false]{opacity:.6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.done::after{content:" ✓";color:var(--saffron)}
+.chip.on.done::after{color:#ffd28a}
+.stage{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
+.teacher{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px;position:sticky;top:10px}
+.tsvg{display:block;width:100%;max-width:240px;height:auto;margin:0 auto}
+.tname{text-align:center;font:700 18px/1.2 "Baloo 2",sans-serif;margin:4px 0 10px}
+.bubble{position:relative;background:light-dark(#fff,#2d261d);border:2px solid var(--saffron);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.5;min-height:90px}
+.bubble::before{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom:11px solid var(--saffron)}
+.bubble b{color:var(--teal)}
+:root[data-theme=dark] .bubble b{color:#5fd1c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bubble b{color:#5fd1c4}}
+.say-row{display:flex;gap:8px;margin-top:10px}
+.say-row .tbtn{flex:1}
+.board{border:14px solid var(--wood);border-radius:18px;background:radial-gradient(120% 90% at 30% 20%,#2a5a46,var(--board) 70%);color:var(--chalk);font-family:Kalam,cursive;padding:18px clamp(14px,2.4vw,28px) 22px;min-height:400px;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 6px 0 #5c3a1b}
+.board .lt{font:700 15px/1.2 Nunito,sans-serif;color:#cfe3d8;opacity:.85;margin:0 0 8px;letter-spacing:.2px}
+.vis{margin:4px 0 6px}
+.nl{width:100%;overflow:hidden}
+.nl svg{display:block}
+.ax{stroke:var(--chalk);stroke-width:2.5}
+.tk{stroke:var(--chalk);stroke-width:2}
+.lb{font:700 15px Kalam,cursive;text-anchor:middle;fill:var(--chalk)}
+.lb.p{fill:var(--pos)}.lb.n{fill:var(--neg)}
+.hl{fill:none;stroke:#ffe066;stroke-width:3}
+.arc{fill:none;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:0;stroke-linecap:round}
+.arc.r{stroke:var(--pos)}.arc.l{stroke:var(--neg)}
+.go .arc{stroke-dashoffset:1;animation:draw .45s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dist{fill:none;stroke:#ffe066;stroke-width:2;stroke-dasharray:5 5}
+.dl{font:700 14px Kalam,cursive;fill:#ffe066;text-anchor:middle}
+.note{font:700 15px Kalam,cursive;fill:var(--chalk);text-anchor:middle}
+#frog{transition:transform .42s ease-in-out}
+.land{fill:none;stroke:#ffe066;stroke-width:3;transition:opacity .3s}
+.big{font:700 clamp(30px,6vw,58px)/1.15 Kalam,cursive;text-align:center;margin:30px 0 10px}
+.big .p,.eq .p{color:var(--pos)}.big .n,.eq .n{color:var(--neg)}
+.eq{font-size:clamp(20px,2.6vw,26px);line-height:1.6;margin:8px 0}
+.eq div{opacity:0;animation:in .5s forwards}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eq .c{color:#cfe3d8;font-size:.78em}
+.tbl{width:100%;border-collapse:collapse;font-size:clamp(17px,2.2vw,21px)}
+.tbl td,.tbl th{padding:7px 10px;border-bottom:1.5px dashed rgba(243,240,230,.35);text-align:left}
+.tbl th{font-family:Nunito,sans-serif;font-size:14px;color:#cfe3d8}
+.tbl td:last-child,.tbl th:last-child{text-align:right;white-space:nowrap}
+.thermo{display:grid;gap:8px;font-size:18px}
+.trow{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.2em;align-items:center;gap:0}
+.trow .bar{height:22px;border-radius:6px}
+.trow .neg{display:flex;justify-content:flex-end;border-right:2.5px solid var(--chalk)}
+.trow .neg .bar{background:var(--neg)}.trow .pos .bar{background:var(--pos)}
+.trow .v{text-align:right;font-weight:700}
+.thead{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.2em;font:700 13px Nunito,sans-serif;color:#cfe3d8}
+.thead span:nth-child(2){text-align:right;padding-right:6px}.thead span:nth-child(3){padding-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.card{border:2px dashed rgba(243,240,230,.45);border-radius:14px;padding:12px 14px;font-size:19px;line-height:1.45}
+.card h3{margin:0 0 4px;font:700 21px Kalam,cursive;color:#ffe066}
+.recap{list-style:none;padding:0;margin:6px 0;font-size:clamp(18px,2.3vw,22px)}
+.recap li{padding:8px 0 8px 34px;position:relative;border-bottom:1.5px dashed rgba(243,240,230,.25)}
+.recap li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 .1em;font-size:.84em;text-align:center}
+.fr>span:last-child{border-top:2px solid currentColor;padding:0 .14em;min-width:1em}
+.mw{margin-right:.04em}
+.pies{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin:14px 0}
+.pies figure{margin:0;text-align:center;font-size:24px}
+.pies .op{font-size:34px;font-weight:700}
+.pie{display:block;width:180px;max-width:38vw;height:auto}
+.pie .sh{fill:var(--pos);stroke:var(--chalk);stroke-width:2.5}
+.pie .un{fill:rgba(255,255,255,.04);stroke:var(--chalk);stroke-width:2.5}
+.pcap{text-align:center;font-size:26px;margin:4px 0 0}
+.bars{margin:10px 0}
+.brow{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;gap:12px;margin:12px 0;font-size:28px}
+.bar2{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));height:42px;border:2.5px solid var(--chalk);border-radius:6px;overflow:hidden}
+.bar2 i{border-left:2px solid rgba(243,240,230,.75)}.bar2 i:first-child{border-left:0}
+.bar2 i.on{background:var(--pos)}.bar2.b i.on{background:var(--neg)}
+.dots{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:22px 0}
+.grp{display:grid;grid-template-columns:repeat(var(--c),32px);gap:10px;padding:12px;border:2px dashed rgba(243,240,230,.55);border-radius:12px}
+.grp.plain{border-color:transparent}
+.dots i{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--chalk)}
+.dots i.on{background:var(--pos);border-color:var(--pos)}
+.fl{stroke:var(--chalk);stroke-width:1.6}
+.lbw{font:700 18px Kalam,cursive;text-anchor:middle;fill:var(--chalk)}
+.lbf{font:700 16px Kalam,cursive;text-anchor:middle;fill:var(--pos)}
+.q{margin-top:10px}
+.ask{font-size:clamp(20px,2.6vw,25px);line-height:1.4;margin:6px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.opt{min-height:52px;border:2px solid rgba(243,240,230,.6);background:rgba(255,255,255,.06);color:var(--chalk);border-radius:14px;font:700 21px Kalam,cursive;cursor:pointer;padding:6px 10px}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.opt.ok{border-color:var(--ok);background:rgba(134,226,154,.22)}
+.opt.no{border-color:var(--bad);background:rgba(255,154,138,.16);text-decoration:line-through;animation:shake .35s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:1.5em;font-size:19px;margin:12px 0 0}
+.fb.good{color:var(--ok)}.fb.hint{color:#ffe066}
+.replay{margin-top:6px;min-height:40px;border:1.5px solid rgba(243,240,230,.5);background:transparent;color:var(--chalk);border-radius:10px;padding:4px 12px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.score{text-align:center;margin:30px 0}
+.score .n{font:800 clamp(56px,10vw,96px)/1 "Baloo 2",sans-serif;color:#ffe066}
+.controls{display:flex;align-items:center;gap:12px;margin-top:14px}
+.nav{min-height:52px;min-width:110px;border:0;border-radius:14px;font:800 18px "Baloo 2",sans-serif;cursor:pointer;padding:6px 20px}
+#back{background:var(--card);border:1.5px solid var(--line)}
+#next{background:var(--saffron);color:#231403;margin-left:auto}
+#next:disabled{opacity:.45;cursor:not-allowed}
+.prog{flex:1;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:14px;color:var(--soft);font-weight:700}
+.pbar{width:100%;max-width:340px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .3s}
+.tmouth-open{opacity:0}
+.talking .tmouth-open{opacity:1;animation:talk .2s infinite alternate}
+.talking .tmouth-closed{opacity:0}
+.tmouth-open,.teyes,.thead-g{transform-box:fill-box;transform-origin:center}
+.teyes{animation:blink 4.6s infinite}
+.talking .thead-g{animation:bob 1.4s ease-in-out infinite}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1.05)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bob{50%{transform:rotate(-2deg) translateY(-1px)}}
+.start{position:fixed;inset:0;background:rgba(20,16,10,.72);display:grid;place-items:center;z-index:9;padding:20px}
+.start .box{background:var(--card);border-radius:22px;max-width:440px;padding:26px;text-align:center;border:2px solid var(--saffron)}
+.start h2{font:800 30px/1.1 "Baloo 2",sans-serif;margin:6px 0 8px}
+.start p{margin:0 0 16px;color:var(--soft)}
+.start .nav{background:var(--saffron);color:#231403;width:100%}
+.novoice{font-size:13px;color:var(--soft);margin-top:8px}
+@media(max-width:760px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .teacher{position:static;display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px}
+ .tname{margin:0;font-size:14px}
+ .tfig{grid-row:1}
+ .bubble{font-size:16px;min-height:0}
+ .bubble::before{top:18px;left:-11px;margin:0;border:10px solid transparent;border-left:0;border-right:11px solid var(--saffron)}
+ .say-row{grid-column:1/-1}
+ .board{border-width:10px;min-height:0}
+ .nav{min-width:88px;padding:6px 14px}
+}
+@media(min-width:1500px){.wrap{zoom:1.15}}
+@media(min-width:1800px){.wrap{zoom:1.3}}
+@media(min-width:2300px){.wrap{zoom:1.55}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.eq div{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <h1><small>Class 6 Maths · Chapter 7</small>Fractions with Akshatha Ma'am</h1>
+  <div class="tools">
+   <a class="tbtn" href="index.html">All chapters</a>
+   <button class="tbtn" id="vtog" aria-pressed="true">Voice on</button>
+   <select id="speed" aria-label="Speaking speed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.12">Quick</option></select>
+  </div>
+ </header>
+ <nav class="chips" id="chips" aria-label="Lessons"></nav>
+ <main class="stage">
+  <aside class="teacher" id="teacher">
+   <div class="tfig">
+   <svg class="tsvg" viewBox="0 0 200 222" role="img" aria-label="Akshatha Ma'am, your teacher">
+    <circle cx="100" cy="112" r="98" fill="#f6d9a8" opacity=".55"/>
+    <path d="M28 222C32 172 60 150 100 150s68 22 72 72Z" fill="#0f766e"/>
+    <path d="M60 156c20 26 32 46 36 66h17c-8-26-22-48-38-68Z" fill="#e8870e"/>
+    <path d="M150 214c14-30 22-62 10-98" stroke="#0f766e" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <rect x="152" y="76" width="7" height="22" rx="2" fill="#fff" transform="rotate(14 155 87)"/>
+    <circle cx="159" cy="104" r="11" fill="#c08155"/>
+    <rect x="88" y="126" width="24" height="30" rx="9" fill="#b0714a"/>
+    <path d="M84 150q16 18 32 0" fill="#b0714a"/>
+    <g class="thead-g">
+     <circle cx="100" cy="36" r="19" fill="#1d1410"/>
+     <ellipse cx="100" cy="88" rx="50" ry="54" fill="#1d1410"/>
+     <circle cx="55" cy="96" r="8" fill="#c08155"/><circle cx="145" cy="96" r="8" fill="#c08155"/>
+     <circle cx="55" cy="108" r="4" fill="#f2c14e"/><circle cx="145" cy="108" r="4" fill="#f2c14e"/>
+     <ellipse cx="100" cy="96" rx="42" ry="47" fill="#c98a5e"/>
+     <path d="M57 86c2-30 26-40 43-40 20 0 42 10 43 40-12-18-30-24-43-18-12-6-31 0-43 18Z" fill="#1d1410"/>
+     <circle cx="78" cy="112" r="7" fill="#e5816b" opacity=".3"/><circle cx="122" cy="112" r="7" fill="#e5816b" opacity=".3"/>
+     <path d="M74 82q10-6 19 0M107 82q9-6 19 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <g class="teyes"><ellipse cx="84" cy="96" rx="4" ry="5" fill="#1d1410"/><ellipse cx="116" cy="96" rx="4" ry="5" fill="#1d1410"/></g>
+     <g fill="none" stroke="#3b2a20" stroke-width="2.5"><circle cx="84" cy="96" r="12"/><circle cx="116" cy="96" r="12"/><path d="M96 95h8"/></g>
+     <circle cx="100" cy="74" r="3.2" fill="#d62828"/>
+     <path d="M100 102q-4 9 1 11" stroke="#9a5f3d" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+     <path class="tmouth-closed" d="M88 122q12 10 24 0" stroke="#7a2e22" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <ellipse class="tmouth-open" cx="100" cy="124" rx="9" ry="7" fill="#6b1f17"/>
+    </g>
+   </svg>
+   <div class="tname">Akshatha Ma'am</div>
+   </div>
+   <div class="bubble" id="bubble" aria-live="polite"></div>
+   <div class="say-row"><button class="tbtn" id="again">Say it again</button><button class="tbtn" id="hush">Stop</button></div>
+  </aside>
+  <section>
+   <div class="board" id="board"></div>
+   <div class="controls">
+    <button class="nav" id="back">Back</button>
+    <div class="prog"><span id="ptxt"></span><div class="pbar"><i id="pfill"></i></div></div>
+    <button class="nav" id="next">Next</button>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="start" id="start"><div class="box">
+ <h2>Ready for class?</h2>
+ <p>Akshatha Ma'am will explain fractions slowly, with pictures and examples. Turn your sound on, then press the button.</p>
+ <button class="nav" id="go">Start class</button>
+ <div class="novoice" id="novoice"></div>
+</div></div>
+<script>
+{
+const nl=(o)=>Object.assign({t:"nl"},o);
+const LESSONS=[
+{title:"What is a fraction?",steps:[
+ {say:"Welcome back! Today's chapter is <b>Fractions</b>. A fraction is a <b>part of a whole</b>. Think of a roti or a pizza cut into equal pieces. Let us go slowly, one step at a time.",vis:{t:"big",html:"<span class='p'>{1/2}</span> &nbsp; <span class='n'>{3/4}</span> &nbsp; <span class='p'>{2/3}</span>"}},
+ {say:"Look at this pizza. It is cut into 4 <b>equal</b> parts. I have shaded 1 part. So the shaded part is {1/4}, which means one out of four equal parts.",vis:{t:"pies",items:[{n:4,k:1,l:"{1/4}"}]}},
+ {say:"The number on top tells us how many parts we take. It is called the <b>numerator</b>. The number at the bottom tells us how many equal parts the whole is divided into. It is called the <b>denominator</b>.",vis:{t:"cards",items:[["Numerator (top)","How many parts we take"],["Denominator (bottom)","How many equal parts in the whole"],["Example","In {3/4}, numerator = 3, denominator = 4"]]}},
+ {say:"Fractions work for any shape. This rectangle is divided into 8 equal parts, and 5 parts are shaded. So the shaded part is {5/8}.",vis:{t:"bars",rows:[{n:8,k:5,l:"{5/8}"}]}},
+ {say:"Remember two rules. The parts must always be <b>equal</b>. And the denominator can never be zero, because we cannot cut a whole into zero parts!",vis:{t:"cards",items:[["Rule 1","All the parts must be equal in size"],["Rule 2","The denominator is never 0"]]}},
+ {ask:"What fraction of this circle is shaded?",opts:["{2/5}","{3/5}","{2/3}","{5/2}"],ans:0,vis:{t:"pies",items:[{n:5,k:2}]},hint:"Count the shaded parts for the top number, and all the equal parts for the bottom number.",why:"2 parts are shaded out of 5 equal parts, so it is {2/5}."},
+ {ask:"What fraction of this strip is shaded?",opts:["{1/5}","{1/6}","{5/6}","{6/1}"],ans:1,vis:{t:"bars",rows:[{n:6,k:1}]},hint:"How many equal parts are there in total?",why:"1 part out of 6 equal parts is shaded, so it is {1/6}."},
+ {ask:"In the fraction {7/19}, what is the denominator?",opts:["7","19","26","12"],ans:1,hint:"The denominator is the number at the bottom.",why:"The denominator is the bottom number, so it is 19."},
+ {ask:"Amar ate 2 out of 8 slices of a pizza. What fraction of the pizza did he eat?",opts:["{2/8}","{8/2}","{6/8}","{2/6}"],ans:0,vis:{t:"pies",items:[{n:8,k:2}]},hint:"He ate 2 slices. How many slices were there in all?",why:"He ate 2 out of 8 equal slices, so he ate {2/8} of the pizza."},
+ {say:"Lovely work! Here is what we learnt.",vis:{t:"recap",items:["A fraction is a part of a whole.","Numerator (top) = parts taken. Denominator (bottom) = total equal parts.","The parts must be equal.","The denominator is never 0."]}}
+]},
+{title:"Part of a group",steps:[
+ {say:"A fraction can also be a part of a <b>group</b>. Here are 12 circles, and 5 of them are coloured. So {5/12} of the circles are coloured.",vis:{t:"dots",n:12,k:5,g:1,c:6}},
+ {say:"Now let us find {2/3} of 12 stars. The denominator is 3, so we make <b>3 equal groups</b>. 12 divided by 3 is 4, so each group has 4.",vis:{t:"dots",n:12,k:0,g:3,c:2}},
+ {say:"The numerator is 2, so we take <b>2 groups</b>. 2 groups of 4 make 8. So {2/3} of 12 = 8.",vis:{t:"dots",n:12,k:8,g:3,c:2}},
+ {say:"Here is the shortcut. Divide by the denominator, then multiply by the numerator. For {3/16} of 64: 64 ÷ 16 = 4, and 4 × 3 = 12.",vis:{t:"eq",lines:["{2/3} of 12 = 12 ÷ 3 × 2 = 8","{3/16} of 64 = 64 ÷ 16 × 3 = 12","<span class='c'>divide by the bottom, multiply by the top</span>"]}},
+ {say:"Time works the same way. One day has 24 hours. So 3 hours is {3/24} of a day. And one hour has 60 minutes, so 35 minutes is {35/60} of an hour.",vis:{t:"eq",lines:["3 hours = {3/24} of a day","35 minutes = {35/60} of an hour"]}},
+ {ask:"What is {1/4} of 20 sweets?",opts:["4","5","16","80"],ans:1,vis:{t:"dots",n:20,k:0,g:4,c:5},hint:"Make 4 equal groups. How many sweets are in one group?",why:"20 ÷ 4 = 5, and we take 1 group. So {1/4} of 20 = 5."},
+ {ask:"What is {3/5} of 15 balls?",opts:["9","3","5","25"],ans:0,vis:{t:"dots",n:15,k:0,g:5,c:3},hint:"15 ÷ 5 = 3 in each group. Now take 3 groups.",why:"15 ÷ 5 = 3, and 3 × 3 = 9. So {3/5} of 15 = 9."},
+ {ask:"Anil had 45 toffees. He gave {2/9} of them to Vihaan. How many toffees did Vihaan get?",opts:["10","9","5","35"],ans:0,hint:"Divide 45 by 9 first, then multiply by 2.",why:"45 ÷ 9 = 5, and 5 × 2 = 10. Vihaan got 10 toffees."},
+ {ask:"What fraction of an hour is 25 minutes?",opts:["{25/60}","{25/100}","{60/25}","{1/25}"],ans:0,hint:"How many minutes are there in one hour?",why:"One hour has 60 minutes, so 25 minutes is {25/60} of an hour."},
+ {say:"Super! Here is the summary.",vis:{t:"recap",items:["A fraction can be a part of a group.","To find {2/3} of 12, make 3 equal groups and take 2 of them.","Shortcut: divide by the denominator, multiply by the numerator.","3 hours = {3/24} of a day."]}}
+]},
+{title:"Fractions on the line",steps:[
+ {say:"Fractions live on the number line too, in between the whole numbers. To show {1/2}, we divide the gap between 0 and 1 into 2 equal parts. The middle point is {1/2}.",vis:{t:"fnl",d:2,m:1,lab:[1],hl:[1]}},
+ {say:"For thirds, divide the gap from 0 to 1 into 3 equal parts. The first mark is {1/3}, the second mark is {2/3}, and {3/3} is the same as 1 whole.",vis:{t:"fnl",d:3,m:1,lab:[1,2],hl:[1,2]}},
+ {say:"Let us find {3/4}. Divide 0 to 1 into 4 equal parts. Then count 3 parts from zero. One, two, three. That point is {3/4}.",vis:{t:"fnl",d:4,m:1,lab:[1,2,3],hl:[3]}},
+ {say:"Fractions bigger than 1 go after 1. Take {1 3/5}. It lies between 1 and 2. Divide that gap into 5 equal parts and count 3 of them.",vis:{t:"fnl",d:5,m:2,lab:[8],hl:[8],mixed:true}},
+ {ask:"Which fraction is at the question mark?",opts:["{2/5}","{3/5}","{2/3}","{1/5}"],ans:0,vis:{t:"fnl",d:5,m:1,pt:2},hint:"Count the equal parts between 0 and 1. Then count how many parts from 0 to the point.",why:"The gap is cut into 5 equal parts, and the point is 2 parts from 0. So it is {2/5}."},
+ {ask:"Which fraction is at the question mark?",opts:["{1/8}","{7/8}","{8/7}","{6/8}"],ans:1,vis:{t:"fnl",d:8,m:1,pt:7},hint:"There are 8 equal parts. How many parts from 0 is the point?",why:"The point is 7 parts out of 8 from zero, so it is {7/8}."},
+ {ask:"Between which two whole numbers does {2 1/4} lie?",opts:["0 and 1","1 and 2","2 and 3","4 and 5"],ans:2,hint:"{2 1/4} means 2 wholes and a little bit more.",why:"{2 1/4} is 2 and a quarter, so it lies between 2 and 3."},
+ {say:"Well done! Remember this.",vis:{t:"recap",items:["To show a fraction, divide the gap between whole numbers into equal parts.","The denominator tells how many parts; the numerator tells how many to count.","{3/3} = 1 whole.","Mixed fractions like {1 3/5} lie between whole numbers."]}}
+]},
+{title:"Types of fractions",steps:[
+ {say:"There are three types of fractions. A <b>proper fraction</b> is less than 1. Its numerator is smaller than its denominator, like {2/5} or {4/7}.",vis:{t:"bars",rows:[{n:5,k:2,l:"{2/5}"},{n:7,k:4,l:"{4/7}"}]}},
+ {say:"An <b>improper fraction</b> is equal to or more than 1. Its numerator is bigger than or equal to its denominator, like {5/4}. Look: {5/4} is one whole pizza and one more quarter.",vis:{t:"pies",items:[{n:4,k:4},{n:4,k:1,op:"+"}],cap:"{5/4} = {1 1/4}"}},
+ {say:"A <b>mixed fraction</b> has a whole number and a proper fraction together, like {1 1/4}. So {5/4} and {1 1/4} are the same amount. And a fraction with 1 on top, like {1/2} or {1/5}, is called a <b>unit fraction</b>.",vis:{t:"cards",items:[["Proper","{2/5}, {4/7} (less than 1)"],["Improper","{5/4}, {7/3} (1 or more)"],["Mixed","{1 1/4}, {2 1/3}"],["Unit","{1/2}, {1/5}, {1/11}"]]}},
+ {say:"To change a mixed fraction into an improper fraction, multiply the whole number by the denominator, add the numerator, and keep the same denominator. {3 1/2}: 3 × 2 + 1 = 7, so it becomes {7/2}.",vis:{t:"eq",lines:["{3 1/2}","<span class='c'>3 × 2 + 1 = 7</span>","= {7/2}"]}},
+ {say:"To change an improper fraction into a mixed fraction, divide. For {19/5}: 19 ÷ 5 = 3, remainder 4. The answer 3 is the whole number, and the remainder 4 is the new numerator. So {19/5} = {3 4/5}.",vis:{t:"eq",lines:["{19/5}","<span class='c'>19 ÷ 5 = 3, remainder 4</span>","= {3 4/5}"]}},
+ {ask:"Which of these is a proper fraction?",opts:["{7/4}","{3/8}","{9/9}","{1 1/2}"],ans:1,hint:"In a proper fraction, the top number is smaller than the bottom number.",why:"In {3/8}, 3 is smaller than 8, so it is a proper fraction."},
+ {ask:"Which of these is an improper fraction?",opts:["{2/3}","{1/9}","{11/5}","{4/7}"],ans:2,hint:"Look for the fraction whose top number is bigger than its bottom number.",why:"In {11/5}, 11 is bigger than 5, so it is an improper fraction."},
+ {ask:"Write {4 5/9} as an improper fraction.",opts:["{41/9}","{20/9}","{45/9}","{9/41}"],ans:0,hint:"Multiply 4 by 9, then add 5. Keep the denominator 9.",why:"4 × 9 + 5 = 41, so {4 5/9} = {41/9}."},
+ {ask:"Write {23/4} as a mixed fraction.",opts:["{5 3/4}","{3 5/4}","{5 1/4}","{6 3/4}"],ans:0,hint:"Divide 23 by 4. What is the answer and what is the remainder?",why:"23 ÷ 4 = 5, remainder 3. So {23/4} = {5 3/4}."},
+ {say:"Excellent! Here is the summary.",vis:{t:"recap",items:["Proper: top smaller than bottom, less than 1.","Improper: top bigger or equal, 1 or more.","Mixed: a whole number plus a proper fraction.","Mixed to improper: whole × bottom + top. Improper to mixed: divide."]}}
+]},
+{title:"Equivalent fractions",steps:[
+ {say:"Look at these strips. {1/2}, {2/4}, {3/6} and {4/8} all cover exactly the same length. Fractions that show the same amount are called <b>equivalent fractions</b>.",vis:{t:"bars",rows:[{n:2,k:1,l:"{1/2}"},{n:4,k:2,l:"{2/4}"},{n:6,k:3,l:"{3/6}"},{n:8,k:4,l:"{4/8}"}]}},
+ {say:"To make an equivalent fraction, <b>multiply</b> the numerator and the denominator by the same number. {3/5} times 2 on top and bottom gives {6/10}. Times 3 gives {9/15}.",vis:{t:"eq",lines:["{3/5} = {6/10} <span class='c'>(× 2)</span>","{3/5} = {9/15} <span class='c'>(× 3)</span>","{3/5} = {12/20} <span class='c'>(× 4)</span>"]}},
+ {say:"You can also <b>divide</b> both by the same number. For {24/42}, divide the top and bottom by 6 to get {4/7}.",vis:{t:"eq",lines:["{24/42}","<span class='c'>24 ÷ 6 = 4, 42 ÷ 6 = 7</span>","= {4/7}"]}},
+ {say:"Here is a quick check called <b>cross-multiplication</b>. Are {2/9} and {12/54} equivalent? 2 × 54 = 108, and 9 × 12 = 108. Both are the same, so yes, they are equivalent!",vis:{t:"eq",lines:["{2/9} and {12/54}","2 × 54 = 108","9 × 12 = 108","<span class='c'>same, so they are equivalent</span>"]}},
+ {say:"A fraction is in its <b>simplest form</b> when the top and bottom have no common factor except 1. To simplify, divide both by their HCF. For {15/50}, the HCF of 15 and 50 is 5. So {15/50} = {3/10}.",vis:{t:"eq",lines:["{15/50}","<span class='c'>HCF of 15 and 50 is 5</span>","= {3/10}"]}},
+ {ask:"Which fraction is equivalent to {3/4}?",opts:["{6/8}","{4/3}","{3/8}","{6/4}"],ans:0,hint:"Multiply the top and bottom of {3/4} by the same number.",why:"3 × 2 = 6 and 4 × 2 = 8, so {3/4} = {6/8}."},
+ {ask:"Fill in the box: {5/8} = {☐/24}",opts:["15","5","20","3"],ans:0,hint:"8 was multiplied by what to get 24? Do the same to 5.",why:"8 × 3 = 24, so 5 × 3 = 15. The answer is {15/24}."},
+ {ask:"Are {4/11} and {20/55} equivalent?",opts:["Yes","No"],ans:0,hint:"Cross-multiply: 4 × 55 and 11 × 20.",why:"4 × 55 = 220 and 11 × 20 = 220. They are the same, so the fractions are equivalent."},
+ {ask:"What is the simplest form of {12/16}?",opts:["{3/4}","{6/8}","{2/3}","{4/3}"],ans:0,hint:"The HCF of 12 and 16 is 4.",why:"12 ÷ 4 = 3 and 16 ÷ 4 = 4, so the simplest form is {3/4}."},
+ {say:"Brilliant! Remember these points.",vis:{t:"recap",items:["Equivalent fractions show the same amount.","Multiply or divide the top and bottom by the same number.","Cross-multiply to check: if the products are equal, the fractions are equivalent.","Simplest form: divide the top and bottom by their HCF."]}}
+]},
+{title:"Comparing fractions",steps:[
+ {say:"<b>Like fractions</b> have the same denominator, like {1/7}, {2/7} and {5/7}. <b>Unlike fractions</b> have different denominators, like {1/3} and {2/5}.",vis:{t:"cards",items:[["Like","{1/7}, {2/7}, {5/7} (same bottom)"],["Unlike","{1/3}, {2/5}, {3/4} (different bottoms)"]]}},
+ {say:"Comparing like fractions is easy: the bigger numerator wins. {7/9} is greater than {5/9}. Look at the strips: 7 pieces are more than 5 pieces of the same size.",vis:{t:"bars",rows:[{n:9,k:7,l:"{7/9}"},{n:9,k:5,l:"{5/9}",c:1}]}},
+ {say:"If the numerators are the same, the <b>smaller</b> denominator wins! {1/3} is greater than {1/8}. When a roti is shared by fewer people, each person gets a bigger piece.",vis:{t:"bars",rows:[{n:3,k:1,l:"{1/3}"},{n:8,k:1,l:"{1/8}",c:1}]}},
+ {say:"For other fractions, use cross-multiplication. Compare {3/4} and {5/6}. 3 × 6 = 18, and 4 × 5 = 20. 18 is less than 20, so {3/4} < {5/6}.",vis:{t:"eq",lines:["{3/4} ☐ {5/6}","3 × 6 = 18, 4 × 5 = 20","18 < 20, so {3/4} < {5/6}"]}},
+ {say:"Another way is to change them into like fractions using the LCM. Compare {3/5} and {1/4}. The LCM of 5 and 4 is 20. {3/5} = {12/20}, and {1/4} = {5/20}. 12 is more than 5, so {3/5} > {1/4}.",vis:{t:"eq",lines:["LCM of 5 and 4 = 20","{3/5} = {12/20}, {1/4} = {5/20}","{12/20} > {5/20}, so {3/5} > {1/4}"]}},
+ {ask:"Which sign goes in the box?  {8/11} ☐ {6/11}",opts:[">","<","="],ans:0,hint:"Same denominators, so compare the numerators.",why:"The denominators are the same and 8 > 6, so {8/11} > {6/11}."},
+ {ask:"Which sign goes in the box?  {4/9} ☐ {4/7}",opts:[">","<","="],ans:1,hint:"Same numerators: the smaller denominator gives bigger pieces.",why:"The numerators are the same and 7 is smaller than 9, so {4/7} is bigger. That means {4/9} < {4/7}."},
+ {ask:"Which sign goes in the box?  {7/12} ☐ {9/16}",opts:[">","<","="],ans:0,hint:"Cross-multiply: 7 × 16 and 12 × 9.",why:"7 × 16 = 112 and 12 × 9 = 108. 112 > 108, so {7/12} > {9/16}."},
+ {ask:"Arrange in ascending order (smallest first): {2/3}, {1/6}, {3/4}, {5/12}",opts:["{1/6}, {5/12}, {2/3}, {3/4}","{1/6}, {2/3}, {5/12}, {3/4}","{3/4}, {2/3}, {5/12}, {1/6}","{5/12}, {1/6}, {3/4}, {2/3}"],ans:0,hint:"Change them all into twelfths: {8/12}, {2/12}, {9/12}, {5/12}.",why:"In twelfths they are 8, 2, 9 and 5. Smallest first: {1/6}, {5/12}, {2/3}, {3/4}."},
+ {ask:"Anuja read 40 pages of a book with 120 pages. Renu read {2/5} of the same book. Who read more?",opts:["Anuja","Renu","Both read the same"],ans:1,hint:"Anuja read {40/120}, which is {1/3}. Now compare {1/3} and {2/5}.",why:"Anuja read {1/3}. Cross-multiply {1/3} and {2/5}: 1 × 5 = 5 and 3 × 2 = 6. So {2/5} is bigger, and Renu read more."},
+ {say:"Great job! Here is the summary.",vis:{t:"recap",items:["Like fractions: the bigger numerator wins.","Same numerators: the smaller denominator wins.","Cross-multiply to compare any two fractions.","Or change them into like fractions using the LCM."]}}
+]},
+{title:"Adding like fractions",steps:[
+ {say:"To add like fractions, add the numerators and keep the denominator the same. {3/11} + {5/11} = {8/11}. It is like 3 slices plus 5 slices of the same pizza.",vis:{t:"bars",rows:[{n:11,k:3,l:"{3/11}"},{n:11,k:5,l:"{5/11}",c:1},{n:11,k:8,l:"{8/11}"}]}},
+ {say:"Why don't we add the denominators? Because the size of each piece does not change. Elevenths plus elevenths are still elevenths!",vis:{t:"eq",lines:["{3/11} + {5/11} = {8/11}","<span class='c'>add the tops, keep the bottom</span>"]}},
+ {say:"Subtraction works the same way. Subtract the numerators and keep the denominator. {4/9} − {2/9} = {2/9}.",vis:{t:"eq",lines:["{4/9} − {2/9}","= {2/9}"]}},
+ {say:"If the answer is an improper fraction, change it into a mixed fraction. {4/7} + {5/7} + {6/7} = {15/7}, which is {2 1/7}.",vis:{t:"eq",lines:["{4/7} + {5/7} + {6/7}","= {15/7}","= {2 1/7}"]}},
+ {say:"A real example. Sahil painted {3/5} of a wall, and his sister Leela painted {2/5}. Together they painted {3/5} + {2/5} = {5/5}, which is 1 whole wall!",vis:{t:"bars",rows:[{n:5,k:3,l:"{3/5}"},{n:5,k:2,l:"{2/5}",c:1},{n:5,k:5,l:"{5/5}"}]}},
+ {ask:"{1/12} + {5/12} = ?",opts:["{6/12}","{6/24}","{5/12}","{4/12}"],ans:0,hint:"Add the numerators. Keep the denominator 12.",why:"1 + 5 = 6, so the answer is {6/12}. In simplest form, that is {1/2}."},
+ {ask:"{7/13} − {5/13} = ?",opts:["{2/13}","{2/0}","{12/13}","{2/26}"],ans:0,hint:"Subtract the numerators. The denominator stays 13.",why:"7 − 5 = 2, so the answer is {2/13}."},
+ {ask:"{11/16} − {3/16} = ?",opts:["{8/16}","{8/0}","{14/16}","{8/32}"],ans:0,hint:"11 − 3 on top, and keep 16 at the bottom.",why:"11 − 3 = 8, so the answer is {8/16}, which simplifies to {1/2}."},
+ {ask:"Parul walked {2/5} of a kilometre and jogged {3/5} of a kilometre. How far did she go in all?",opts:["1 kilometre","{5/10} kilometre","{6/25} kilometre","{1/5} kilometre"],ans:0,hint:"Add {2/5} and {3/5}.",why:"{2/5} + {3/5} = {5/5} = 1. She covered 1 kilometre."},
+ {say:"Wonderful! Remember these points.",vis:{t:"recap",items:["Like fractions: add or subtract the numerators.","Keep the denominator the same.","Change an improper answer into a mixed fraction.","Simplify the answer if you can."]}}
+]},
+{title:"Adding unlike fractions",steps:[
+ {say:"Unlike fractions have different sized pieces, so we cannot add them straight away. First, we make them like fractions using the <b>LCM</b> of the denominators.",vis:{t:"cards",items:[["Step 1","Find the LCM of the denominators"],["Step 2","Change each fraction to have the LCM at the bottom"],["Step 3","Add or subtract the numerators"]]}},
+ {say:"Let us add {1/2} + {1/3}. The LCM of 2 and 3 is 6. {1/2} = {3/6}, and {1/3} = {2/6}. Now add: {3/6} + {2/6} = {5/6}.",vis:{t:"bars",rows:[{n:6,k:3,l:"{1/2}"},{n:6,k:2,l:"{1/3}",c:1},{n:6,k:5,l:"{5/6}"}]}},
+ {say:"Another one: {7/8} + {1/12}. The LCM of 8 and 12 is 24. {7/8} = {21/24}, and {1/12} = {2/24}. So the answer is {23/24}.",vis:{t:"eq",lines:["{7/8} + {1/12}","<span class='c'>LCM of 8 and 12 = 24</span>","= {21/24} + {2/24}","= {23/24}"]}},
+ {say:"Subtraction is just the same. {5/6} − {4/15}. The LCM of 6 and 15 is 30. {5/6} = {25/30}, and {4/15} = {8/30}. So the answer is {17/30}.",vis:{t:"eq",lines:["{5/6} − {4/15}","<span class='c'>LCM of 6 and 15 = 30</span>","= {25/30} − {8/30}","= {17/30}"]}},
+ {ask:"{1/4} + {1/3} = ?",opts:["{7/12}","{2/7}","{1/7}","{2/12}"],ans:0,hint:"The LCM of 4 and 3 is 12. Change both into twelfths.",why:"{1/4} = {3/12} and {1/3} = {4/12}. 3 + 4 = 7, so the answer is {7/12}."},
+ {ask:"{3/8} + {1/12} = ?",opts:["{11/24}","{4/20}","{4/24}","{11/12}"],ans:0,hint:"The LCM of 8 and 12 is 24.",why:"{3/8} = {9/24} and {1/12} = {2/24}. 9 + 2 = 11, so the answer is {11/24}."},
+ {ask:"{5/8} − {1/4} = ?",opts:["{3/8}","{4/4}","{1/2}","{4/8}"],ans:0,hint:"{1/4} is the same as {2/8}.",why:"{5/8} − {2/8} = {3/8}."},
+ {ask:"Deepika had 1 metre of cloth. She used {3/5} metre for a dress. How much cloth is left?",opts:["{2/5} metre","{3/5} metre","{1/5} metre","{5/3} metre"],ans:0,hint:"1 whole is the same as {5/5}.",why:"{5/5} − {3/5} = {2/5}. So {2/5} metre is left."},
+ {say:"Fantastic! Here is the summary.",vis:{t:"recap",items:["Unlike fractions need the same denominator first.","Use the LCM of the denominators.","Change each fraction, then add or subtract the numerators.","Simplify the answer if you can."]}}
+]},
+{title:"Mixed fractions",steps:[
+ {say:"To add or subtract mixed fractions, the easiest way is to change them into improper fractions first. Then add or subtract as usual.",vis:{t:"cards",items:[["Method 1","Change to improper fractions, then add or subtract"],["Method 2","Add the whole numbers and the fractions separately"]]}},
+ {say:"Neena got {1 1/2} pieces of pizza, and Neelam got {1 1/3} pieces. How much in all? {1 1/2} = {3/2} and {1 1/3} = {4/3}. The LCM of 2 and 3 is 6. So {9/6} + {8/6} = {17/6}, which is {2 5/6} pieces.",vis:{t:"eq",lines:["{1 1/2} + {1 1/3}","= {3/2} + {4/3}","= {9/6} + {8/6} = {17/6}","= {2 5/6}"]}},
+ {say:"Method 2 is quicker when the fractions are like fractions. {2 1/4} + {1 2/4}: add the wholes, 2 + 1 = 3. Add the fractions, {1/4} + {2/4} = {3/4}. So the answer is {3 3/4}.",vis:{t:"eq",lines:["{2 1/4} + {1 2/4}","<span class='c'>2 + 1 = 3, {1/4} + {2/4} = {3/4}</span>","= {3 3/4}"]}},
+ {say:"Subtraction: {3 3/8} − {2 7/12}. Change to improper: {27/8} − {31/12}. The LCM is 24. So {81/24} − {62/24} = {19/24}.",vis:{t:"eq",lines:["{3 3/8} − {2 7/12}","= {27/8} − {31/12}","= {81/24} − {62/24}","= {19/24}"]}},
+ {ask:"{1 1/4} + {2 1/4} = ?",opts:["{3 2/4}","{3 1/4}","{3 2/8}","{2 2/4}"],ans:0,hint:"Add the wholes: 1 + 2. Then add the fractions: {1/4} + {1/4}.",why:"1 + 2 = 3 and {1/4} + {1/4} = {2/4}. So the answer is {3 2/4}, which is the same as {3 1/2}."},
+ {ask:"{2 1/2} − {1 1/4} = ?",opts:["{1 1/4}","{1 3/4}","{1 1/2}","{3/4}"],ans:0,hint:"{2 1/2} = {10/4} and {1 1/4} = {5/4}.",why:"{10/4} − {5/4} = {5/4} = {1 1/4}."},
+ {ask:"Renu planted {1/3} of her garden in the morning and {3/8} of it in the afternoon. What fraction did she plant in all?",opts:["{17/24}","{4/11}","{4/24}","{3/24}"],ans:0,hint:"The LCM of 3 and 8 is 24.",why:"{1/3} = {8/24} and {3/8} = {9/24}. 8 + 9 = 17, so she planted {17/24} of the garden."},
+ {say:"You are a fraction star! Here is the summary.",vis:{t:"recap",items:["Change mixed fractions into improper fractions.","Use the LCM to make like fractions.","Add or subtract, then change back to a mixed fraction.","For like fractions, you can add wholes and parts separately."]}}
+]},
+{title:"Final challenge",final:true,steps:[
+ {say:"Time for the <b>final challenge</b>! Eight questions from the whole Fractions chapter. Take your time. If you get stuck, I will give you a hint.",vis:{t:"big",html:"<span class='p'>8</span> questions"}},
+ {ask:"What fraction of the circle is shaded?",opts:["{3/8}","{5/8}","{3/5}","{8/3}"],ans:0,vis:{t:"pies",items:[{n:8,k:3}]},hint:"Count the shaded parts and all the equal parts.",why:"3 out of 8 equal parts are shaded, so it is {3/8}."},
+ {ask:"What is {2/3} of 18?",opts:["12","6","9","27"],ans:0,hint:"18 ÷ 3, then multiply by 2.",why:"18 ÷ 3 = 6, and 6 × 2 = 12."},
+ {ask:"Write {17/5} as a mixed fraction.",opts:["{3 2/5}","{2 3/5}","{3 1/5}","{5 2/3}"],ans:0,hint:"17 ÷ 5 = ? with what remainder?",why:"17 ÷ 5 = 3, remainder 2. So {17/5} = {3 2/5}."},
+ {ask:"Which fraction is equivalent to {2/5}?",opts:["{6/15}","{5/2}","{4/5}","{2/10}"],ans:0,hint:"Multiply the top and bottom of {2/5} by the same number.",why:"2 × 3 = 6 and 5 × 3 = 15, so {2/5} = {6/15}."},
+ {ask:"What is the simplest form of {18/24}?",opts:["{3/4}","{9/12}","{2/3}","{6/8}"],ans:0,hint:"The HCF of 18 and 24 is 6.",why:"18 ÷ 6 = 3 and 24 ÷ 6 = 4, so the simplest form is {3/4}."},
+ {ask:"Which is bigger: {5/7} or {5/9}?",opts:["{5/7}","{5/9}","They are equal"],ans:0,hint:"Same numerators: the smaller denominator gives bigger pieces.",why:"Sevenths are bigger pieces than ninths, so {5/7} is bigger."},
+ {ask:"{2/9} + {5/9} = ?",opts:["{7/9}","{7/18}","{3/9}","{10/9}"],ans:0,hint:"Like fractions: add the numerators only.",why:"2 + 5 = 7, so the answer is {7/9}."},
+ {ask:"{1/2} + {1/4} = ?",opts:["{3/4}","{2/6}","{2/4}","{1/6}"],ans:0,hint:"{1/2} is the same as {2/4}.",why:"{2/4} + {1/4} = {3/4}."},
+ {say:"",vis:{t:"score"}}
+]}
+];
+
+const FRX=/\{(?:(\d+) )?([\d☐]+)\/([\d☐]+)\}/g;
+const fx=t=>String(t).replace(FRX,(m,w,n,d)=>`${w?`<span class="mw">${w}</span>`:""}<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const ORD={2:"half",3:"third",4:"fourth",5:"fifth",6:"sixth",7:"seventh",8:"eighth",9:"ninth",10:"tenth",11:"eleventh",12:"twelfth",13:"thirteenth",14:"fourteenth",15:"fifteenth",16:"sixteenth",17:"seventeenth",18:"eighteenth",19:"nineteenth",20:"twentieth",21:"twenty first",24:"twenty fourth",30:"thirtieth",36:"thirty sixth"};
+function frW(n,d){if(n==="☐")return " blank over "+d+" ";if(d==="☐")return " "+n+" over blank ";const o=ORD[+d];if(!o)return " "+n+" over "+d+" ";if(n==="1")return d==="2"?" one half ":" one "+o+" ";return " "+n+" "+(d==="2"?"halves":o+"s")+" "}
+const $=s=>document.querySelector(s);
+const board=$("#board"),bubble=$("#bubble"),teacher=$("#teacher");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let li=0,si=0,voiceOn=true,rate=1,curNL=null;
+const SCORE_SAY="Well done! You have finished the whole fractions chapter. Look at your score on the board. If you missed some questions, you can go back to any lesson and practise again.";
+let store={};try{store=JSON.parse(localStorage.getItem("frac7")||"{}")}catch(e){}
+store.done=store.done||{};store.ans=store.ans||{};
+const save=()=>{try{localStorage.setItem("frac7",JSON.stringify(store))}catch(e){}};
+const fmt=k=>k<0?"−"+(-k):String(k);
+const PRAISE=["Correct! ","Very good! ","Excellent! ","Well done! ","Super! ","That's right! "];
+
+/* ---------- voice: pre-recorded clips, browser voice only as a fallback ---------- */
+const hasTTS="speechSynthesis" in window;
+let tok=0,audio=null,lastKey="",lastText="";
+const praiseFor=(l,s)=>PRAISE[(l*7+s)%PRAISE.length];
+function toSpeech(h){
+ let s=h.replace(FRX,(m,w,n,d)=>w&&n==="1"&&ORD[+d]?" "+w+" and a "+ORD[+d]+" ":(w?" "+w+" and":"")+frW(n,d)).replace(/([A-Za-z])-([A-Za-z])/g,"$1 $2").replace(/×/g," times ").replace(/÷/g," divided by ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/−/g,"-");
+ s=s.replace(/\|\s*(-?\d+)\s*\|/g," absolute value of $1 ")
+  .replace(/₹\s?(\d+)/g,"$1 rupees").replace(/°C/g," degrees").replace(/(\d)\s?km\b/g,"$1 kilometres").replace(/(\d)\s?m\b/g,"$1 metres")
+  .replace(/☐/g," blank ").replace(/…|\.\.\./g,", ").replace(/[←→]/g,", ")
+  .replace(/(^|[^\w])-(\d)/g,"$1 minus $2").replace(/(\w)\s*-\s*(\w)/g,"$1 minus $2")
+  .replace(/\+/g," plus ").replace(/≠/g," is not equal to ").replace(/=/g," equals ")
+  .replace(/\s>\./g," the greater than sign.").replace(/\s<\./g," the less than sign.").replace(/\s=\./g," the equals sign.").replace(/\s>\s/g," is greater than ").replace(/\s<\s/g," is less than ").replace(/[()\[\]]/g," ").replace(/\s-\s/g," minus ").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1");
+ return s.trim();
+}
+function stop(){tok++;if(audio){audio.onended=audio.onerror=null;audio.pause()}if(hasTTS)speechSynthesis.cancel();teacher.classList.remove("talking")}
+function tts(h,my){
+ if(!hasTTS||my!==tok){teacher.classList.remove("talking");return}
+ const parts=(toSpeech(h).match(/[^.!?]+[.!?]*/g)||[]).map(p=>p.trim()).filter(Boolean);
+ let left=parts.length;if(!left){teacher.classList.remove("talking");return}
+ parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="en-IN";u.rate=rate*.92;
+  u.onend=u.onerror=()=>{if(my===tok&&--left<=0)teacher.classList.remove("talking")};speechSynthesis.speak(u)});
+}
+function speak(h,key){
+ stop();lastText=h;lastKey=key;if(!voiceOn||!h)return;
+ const my=tok;teacher.classList.add("talking");
+ audio=new Audio("a7/"+key+".mp3");audio.preservesPitch=true;audio.playbackRate=rate;
+ audio.onended=()=>{if(my===tok)teacher.classList.remove("talking")};
+ audio.onerror=()=>tts(h,my);
+ audio.play().catch(e=>{if(e&&e.name==="NotAllowedError")teacher.classList.remove("talking");else tts(h,my)});
+}
+
+/* ---------- visuals ---------- */
+const CITIES=[["Jaipur",32],["Agra",22],["Shimla",-4],["Srinagar",-7],["Leh",-12]];
+function visHTML(v){
+ switch(v.t){
+ case "hero":return `<div class="big" style="margin-top:56px"><span class="n">… −3 −2 −1</span> 0 <span class="p">1 2 3 …</span></div><p style="text-align:center;font-size:22px;margin:0">Chapter 6 · Integers</p>`;
+ case "big":return `<div class="big">${v.html}</div>`;
+ case "eq":return `<div class="eq">${v.lines.map((l,i)=>`<div style="animation-delay:${i*.7}s">${l}</div>`).join("")}</div>`;
+ case "table":return `<table class="tbl"><tr>${v.head.map(h=>`<th>${h}</th>`).join("")}</tr>${v.rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1][0]==="−"?"n":"p"}" style="color:var(--${r[1][0]==="−"?"neg":"pos"})">${r[1]}</td></tr>`).join("")}</table>`;
+ case "cards":return `<div class="cards">${v.items.map(c=>`<div class="card"><h3>${c[0]}</h3>${c[1]}</div>`).join("")}</div>`;
+ case "recap":return `<p class="lt">Remember</p><ul class="recap">${v.items.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ case "thermo":{const rows=CITIES.filter(c=>!v.only||v.only.includes(c[0]));return `<div class="thead"><span></span><span>below 0</span><span>above 0</span><span></span></div><div class="thermo">${rows.map(([n,t])=>`<div class="trow"><span>${n}</span><span class="neg">${t<0?`<i class="bar" style="width:${-t/32*100}%"></i>`:""}</span><span class="pos">${t>0?`<i class="bar" style="display:block;width:${t/32*100}%"></i>`:""}</span><span class="v" style="color:var(--${t<0?"neg":"pos"})">${t>0?"+":""}${fmt(t)}°C</span></div>`).join("")}</div>`}
+ case "sea":return `<svg viewBox="0 0 420 250" style="width:100%;max-height:300px" role="img" aria-label="A bird above sea level and a fish below sea level">
+  <rect x="0" y="0" width="420" height="125" fill="#3a6e8f" opacity=".35"/><rect x="0" y="125" width="420" height="125" fill="#1b4f72" opacity=".75"/>
+  <path d="M0 125q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#bfe6ff" stroke-width="3"/>
+  <text x="410" y="118" text-anchor="end" class="note">sea level = 0</text>
+  <path d="M110 40q14-14 28 0q14-14 28 0" fill="none" stroke="#f3f0e6" stroke-width="4" stroke-linecap="round"/>
+  <text x="180" y="44" class="note" style="text-anchor:start;fill:var(--pos)">+200 m</text>
+  <line x1="138" y1="52" x2="138" y2="122" stroke="#ffe066" stroke-dasharray="5 5" stroke-width="2"/>
+  <g transform="translate(250 200)"><ellipse rx="24" ry="12" fill="#ffb057"/><path d="M22 0l16-12v24z" fill="#ffb057"/><circle cx="-12" cy="-3" r="3" fill="#1d1410"/></g>
+  <text x="290" y="236" class="note" style="text-anchor:start;fill:var(--neg)">−50 m</text>
+  <line x1="250" y1="186" x2="250" y2="128" stroke="#ffe066" stroke-dasharray="5 5" stroke-width="2"/></svg>`;
+ case "pies":return `<div class="pies">${v.items.map(it=>`${it.op?`<span class="op">${it.op}</span>`:""}<figure>${pieSVG(it.n,it.k)}${it.l?`<figcaption>${it.l}</figcaption>`:""}</figure>`).join("")}</div>${v.cap?`<p class="pcap">${v.cap}</p>`:""}`;
+ case "bars":return `<div class="bars">${v.rows.map(r=>`<div class="brow"><span>${r.l||""}</span><div class="bar2${r.c?" b":""}" style="--n:${r.n}">${Array.from({length:r.n},(_,i)=>`<i class="${i<r.k?"on":""}"></i>`).join("")}</div></div>`).join("")}</div>`;
+ case "dots":{const per=v.n/v.g;let idx=0,o="";for(let j=0;j<v.g;j++){let g="";for(let i=0;i<per;i++){g+=`<i class="${idx<v.k?"on":""}"></i>`;idx++}o+=`<div class="grp${v.g===1?" plain":""}" style="--c:${v.c}">${g}</div>`}return `<div class="dots">${o}</div>`}
+ case "fnl":return `<div class="nl"></div>`;
+ case "nl":return `<div class="nl"></div>${v.jump?`<button class="replay" id="replay">Watch again</button>`:""}`;
+ case "score":{const L=LESSONS[li];let ok=0,tot=0;L.steps.forEach((s,i)=>{if(s.ask){tot++;const a=store.ans[li+"-"+i];if(a&&a.first)ok++}});return `<div class="score"><div class="n">${ok} / ${tot}</div><p style="font-size:24px;margin:8px 0">right on the first try</p><p style="font-size:20px">${ok===tot?"Perfect score! You are a fraction champion.":ok>=tot-2?"Great job! Just a little more practice.":"Good effort! Go back to any lesson above and try again."}</p></div>`}
+ }return "";
+}
+function pieSVG(n,k){const S=140,c=S/2,r=S/2-5;let o="";if(n===1)o=`<circle cx="${c}" cy="${c}" r="${r}" class="${k?"sh":"un"}"/>`;else for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;o+=`<path d="M${c} ${c}L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)}Z" class="${i<k?"sh":"un"}"/>`}return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" class="pie" role="img" aria-label="${k} of ${n} parts shaded">${o}</svg>`}
+function drawFNL(box,v){
+ const W=Math.max(280,box.clientWidth||600),H=140,d=v.d,M=v.m||1,N=d*M,pad=26,st=(W-2*pad)/N,X=i=>pad+i*st,y=62;
+ const lab=v.lab||[],hl=v.hl||[];let o=`<line x1="${pad-14}" y1="${y}" x2="${W-pad+14}" y2="${y}" class="ax"/><path d="M${W-pad+18} ${y}l-9-6v12z" fill="var(--chalk)"/>`;
+ for(let i=0;i<=N;i++){const w=i%d===0;o+=`<line x1="${X(i)}" y1="${y-(w?11:7)}" x2="${X(i)}" y2="${y+(w?11:7)}" class="tk"/>`;
+  if(w)o+=`<text x="${X(i)}" y="${y+34}" class="lbw">${i/d}</text>`;
+  else if(lab.includes(i)){let n=i,wh="";if(v.mixed&&i>d){wh=Math.floor(i/d);n=i%d}const x=X(i)+(wh?8:0);o+=(wh?`<text x="${X(i)-9}" y="${y+40}" class="lbf">${wh}</text>`:"")+`<text x="${x}" y="${y+30}" class="lbf">${n}</text><line x1="${x-8}" x2="${x+8}" y1="${y+35}" y2="${y+35}" class="fl" style="stroke:var(--pos)"/><text x="${x}" y="${y+50}" class="lbf">${d}</text>`}}
+ hl.forEach(i=>o+=`<circle cx="${X(i)}" cy="${y}" r="9" class="hl"/>`);
+ if(v.pt!=null)o+=`<circle cx="${X(v.pt)}" cy="${y}" r="8" fill="#ffe066"/><text x="${X(v.pt)}" y="${y-18}" class="dl" style="font-size:22px">?</text>`;
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fraction number line">${o}</svg>`;box.dataset.w=W;
+}
+function draw(box,v,anim){if(v.t==="fnl")drawFNL(box,v);else drawNL(box,v,anim)}
+function drawNL(box,v,anim){
+ const W=Math.max(280,box.clientWidth||600),H=150,min=v.min??-5,max=v.max??5,n=max-min,pad=24,st=(W-2*pad)/n,X=k=>pad+(k-min)*st,y=96;
+ const thin=st<30,hl=v.hl||[],end=v.start!=null&&v.jump?v.start+v.jump:null;
+ let o=`<line x1="${pad-16}" y1="${y}" x2="${W-pad+16}" y2="${y}" class="ax"/><path d="M${pad-18} ${y}l9-6v12zM${W-pad+18} ${y}l-9-6v12z" fill="var(--chalk)"/>`;
+ for(let k=min;k<=max;k++){
+  const shown=!v.only||k===0||(v.only==="pos"&&k>0);
+  if(!shown)continue;
+  o+=`<line x1="${X(k)}" y1="${y-8}" x2="${X(k)}" y2="${y+8}" class="tk"/>`;
+  const lab=!(v.hide||[]).includes(k)&&(!thin||k%2===0||hl.includes(k)||k===v.start||k===end);
+  if(lab)o+=`<text x="${X(k)}" y="${y+32}" class="lb ${k<0?"n":k>0?"p":""}">${fmt(k)}</text>`;
+ }
+ (v.dist||[]).forEach(d=>{const a=X(0),b=X(d);o+=`<path d="M${a} ${y-4}Q${(a+b)/2} ${y-60} ${b} ${y-4}" class="dist"/><text x="${(a+b)/2}" y="${y-38}" class="dl">${Math.abs(d)} steps</text>`});
+ hl.forEach(k=>o+=`<circle cx="${X(k)}" cy="${y}" r="10" class="hl"/>`);
+ if(v.pt!=null)o+=`<circle cx="${X(v.pt)}" cy="${y}" r="8" fill="#ffe066"/><text x="${X(v.pt)}" y="${y-18}" class="dl" style="font-size:22px">?</text>`;
+ if(v.note)o+=`<text x="${W/2}" y="20" class="note">${v.note}</text>`;
+ if(v.start!=null){
+  if(v.jump){const d=Math.sign(v.jump);for(let i=0;i<Math.abs(v.jump);i++){const a=X(v.start+i*d),b=X(v.start+(i+1)*d);o+=`<path pathLength="1" d="M${a} ${y-6}Q${(a+b)/2} ${y-44} ${b} ${y-6}" class="arc ${d>0?"r":"l"}" style="animation-delay:${i*.5}s"/>`}
+   o+=`<circle id="land" cx="${X(end)}" cy="${y}" r="13" class="land" style="opacity:${anim&&!reduce?0:1}"/>`;}
+  o+=`<text x="${X(v.start)}" y="${y+52}" class="dl" style="font-size:13px;fill:#cfe3d8">start</text>`;
+  const fx=anim&&!reduce?X(v.start):X(end??v.start);
+  o+=`<g id="frog" transform="translate(${fx} ${y-14})"><ellipse rx="11" ry="8" fill="#5ccf6a"/><circle cx="-5" cy="-7" r="4" fill="#fff"/><circle cx="5" cy="-7" r="4" fill="#fff"/><circle cx="-5" cy="-7" r="1.8" fill="#1d1410"/><circle cx="5" cy="-7" r="1.8" fill="#1d1410"/><path d="M-5 1q5 4 10 0" stroke="#1d1410" stroke-width="1.5" fill="none"/></g>`;
+ }
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="${anim&&!reduce&&v.jump?"go":""}" role="img" aria-label="Number line from ${fmt(min)} to ${fmt(max)}">${o}</svg>`;
+ box.dataset.w=W;
+ if(anim&&!reduce&&v.jump){
+  const frog=box.querySelector("#frog"),d=Math.sign(v.jump),T=Math.abs(v.jump);
+  for(let i=1;i<=T;i++)setTimeout(()=>{if(frog.isConnected)frog.setAttribute("transform",`translate(${X(v.start+i*d)} ${y-14})`)},i*500);
+  setTimeout(()=>{const l=box.querySelector("#land");if(l)l.style.opacity=1},T*500+250);
+ }
+}
+
+/* ---------- render ---------- */
+function step(){return LESSONS[li].steps[si]}
+function render(spk=true){
+ const L=LESSONS[li],s=step(),key=li+"-"+si,a=store.ans[key];
+ let html=`<p class="lt">Lesson ${li+1} · ${L.title}</p>`;
+ if(s.vis)html+=`<div class="vis">${visHTML(s.vis)}</div>`;
+ if(s.ask){
+  html+=`<div class="q"><p class="ask">${s.ask}</p><div class="opts">${s.opts.map((o,i)=>`<button class="opt${a&&a.done&&i===s.ans?" ok":""}" data-i="${i}" ${a&&a.done?"disabled":""}>${o}</button>`).join("")}</div><p class="fb${a&&a.done?" good":""}" id="fb" aria-live="polite">${a&&a.done?s.why:""}</p></div>`;
+ }
+ board.innerHTML=fx(html);
+ curNL=null;
+ const box=board.querySelector(".nl");
+ if(box){curNL=(s.ask&&a&&a.done&&s.reveal)?s.reveal:s.vis;draw(box,curNL,spk)}
+ let text=s.ask||s.say,sk=key;
+ if(s.vis&&s.vis.t==="score"){text=SCORE_SAY;sk="score"}
+ bubble.innerHTML=fx(s.ask?s.ask:text);
+ $("#back").disabled=li===0&&si===0;
+ const last=si===L.steps.length-1;
+ $("#next").textContent=last?(li<LESSONS.length-1?"Next lesson":"All chapters"):"Next";
+ $("#next").disabled=!!(s.ask&&!(a&&a.done));
+ $("#ptxt").textContent=`Step ${si+1} of ${L.steps.length}`;
+ $("#pfill").style.width=((si+1)/L.steps.length*100)+"%";
+ if(last){store.done[li]=1;save()}
+ store.at=[li,si];save();
+ chips();
+ if(spk)speak(text,sk);
+}
+function chips(){
+ $("#chips").innerHTML=LESSONS.map((L,i)=>`<button class="chip${i===li?" on":""}${store.done[i]?" done":""}" data-l="${i}">${i+1}. ${L.title}</button>`).join("");
+ const on=$("#chips .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function go(d){
+ const L=LESSONS[li];
+ if(d>0){if(si<L.steps.length-1)si++;else if(li<LESSONS.length-1){li++;si=0}else{stop();location.href="index.html";return}}
+ else{if(si>0)si--;else if(li>0){li--;si=LESSONS[li].steps.length-1}}
+ render();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+board.addEventListener("click",e=>{
+ if(e.target.id==="replay"){const box=board.querySelector(".nl");if(box&&curNL)drawNL(box,curNL,true);return}
+ const b=e.target.closest(".opt");if(!b||b.disabled)return;
+ const s=step(),key=li+"-"+si,a=store.ans[key]||(store.ans[key]={tries:0}),i=+b.dataset.i,fb=$("#fb");
+ if(i===s.ans){
+  b.classList.add("ok");a.done=true;a.first=a.tries===0;
+  board.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+  const p=praiseFor(li,si);
+  fb.className="fb good";fb.innerHTML=fx(p+s.why);bubble.innerHTML=fx(p+s.why);speak(p+s.why,key+"-ok");
+  if(s.reveal){const box=board.querySelector(".nl");curNL=s.reveal;if(box)drawNL(box,s.reveal,true)}
+  $("#next").disabled=false;
+ }else{
+  b.classList.add("no");b.disabled=true;a.tries++;
+  if(a.tries===1){const t="Not quite. Here is a hint: "+s.hint;fb.className="fb hint";fb.innerHTML=fx(t);bubble.innerHTML=fx(t);speak(t,key+"-h")}
+  else{
+   a.done=true;a.first=false;
+   board.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j===s.ans)x.classList.add("ok")});
+   const t="That's alright. The answer is "+s.opts[s.ans]+". "+s.why;
+   fb.className="fb hint";fb.innerHTML=fx(t);bubble.innerHTML=fx(t);speak(t,key+"-r");
+   if(s.reveal){const box=board.querySelector(".nl");curNL=s.reveal;if(box)drawNL(box,s.reveal,true)}
+   $("#next").disabled=false;
+  }
+ }
+ save();
+});
+$("#next").onclick=()=>go(1);
+$("#back").onclick=()=>go(-1);
+$("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;li=+c.dataset.l;si=0;render()});
+$("#again").onclick=()=>speak(lastText,lastKey);
+$("#hush").onclick=stop;
+$("#vtog").onclick=e=>{voiceOn=!voiceOn;e.currentTarget.setAttribute("aria-pressed",voiceOn);e.currentTarget.textContent=voiceOn?"Voice on":"Voice off";if(!voiceOn)stop();else speak(lastText,lastKey)};
+$("#speed").onchange=e=>{rate=+e.target.value;if(audio)audio.playbackRate=rate};
+document.addEventListener("keydown",e=>{if(e.target.closest("select"))return;if(e.key==="ArrowRight"&&!$("#next").disabled)go(1);if(e.key==="ArrowLeft"&&!$("#back").disabled)go(-1)});
+const ro=new ResizeObserver(()=>{const box=board.querySelector(".nl");if(box&&curNL&&Math.abs(box.clientWidth-(+box.dataset.w||0))>20)draw(box,curNL,false)});
+ro.observe(board);
+if(Array.isArray(store.at)&&LESSONS[store.at[0]]&&LESSONS[store.at[0]].steps[store.at[1]]){li=store.at[0];si=store.at[1]}
+render(false);
+$("#go").textContent=(li||si)?"Continue class":"Start class";
+$("#go").onclick=()=>{$("#start").remove();render(true)};
+}
+</script>
+</body>
+</html>

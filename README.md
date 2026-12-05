@@ -1,3 +1,6 @@
-# Class 6 Maths - Integers with Akshatha Ma'am
+# Class 6 Maths with Akshatha Ma'am
 
-An interactive talking tutor for Chapter 6 (Integers). Open index.html or the GitHub Pages site.
+Interactive talking tutor. Open index.html for the chapter menu.
+
+- Chapter 6: Integers (ch6.html)
+- Chapter 7: Fractions (ch7.html)
