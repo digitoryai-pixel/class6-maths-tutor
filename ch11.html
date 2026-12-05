@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algebra with Akshatha Ma'am</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient Class 6 classroom; one idea at a time, spoken slowly.
+   IDEA: a real Indian classroom — a teacher beside a wooden-framed chalkboard.
+   PICTURE: Akshatha Ma'am (talking, blinking) + the chalkboard where number lines animate.
+   COLOUR and TYPE: chalkboard green, wood brown, saffron accent; chalk orange = positive, chalk blue = negative. Baloo 2 / Nunito / Kalam chalk.
+   LAYOUT: lesson chips on top; teacher left, board right; Back/Next under. Stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead8,#15120d);--ink:light-dark(#2b2117,#f2e9db);--soft:light-dark(#6b5a45,#b9a98f);--card:light-dark(#fffaf0,#221d16);--line:light-dark(#e0cfb0,#3a3126);--saffron:#e8870e;--teal:#0f766e;--board:#1f4636;--chalk:#f3f0e6;--pos:#ffb057;--neg:#8fd3ff;--ok:#86e29a;--bad:#ff9a8a;--wood:#7a4e26}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+h1{font:800 clamp(26px,3.6vw,40px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
+h1 small{display:block;font:600 14px/1.3 Nunito,sans-serif;color:var(--soft);margin-bottom:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbtn,.tools select{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:15px}
+.tools select{max-width:190px;font-weight:600}
+a.tbtn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.tbtn[aria-pressed=false]{opacity:.6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.done::after{content:" ✓";color:var(--saffron)}
+.chip.on.done::after{color:#ffd28a}
+.stage{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
+.teacher{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px;position:sticky;top:10px}
+.tsvg{display:block;width:100%;max-width:240px;height:auto;margin:0 auto}
+.tname{text-align:center;font:700 18px/1.2 "Baloo 2",sans-serif;margin:4px 0 10px}
+.bubble{position:relative;background:light-dark(#fff,#2d261d);border:2px solid var(--saffron);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.5;min-height:90px}
+.bubble::before{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom:11px solid var(--saffron)}
+.bubble b{color:var(--teal)}
+:root[data-theme=dark] .bubble b{color:#5fd1c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bubble b{color:#5fd1c4}}
+.say-row{display:flex;gap:8px;margin-top:10px}
+.say-row .tbtn{flex:1}
+.board{border:14px solid var(--wood);border-radius:18px;background:radial-gradient(120% 90% at 30% 20%,#2a5a46,var(--board) 70%);color:var(--chalk);font-family:Kalam,cursive;padding:18px clamp(14px,2.4vw,28px) 22px;min-height:400px;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 6px 0 #5c3a1b}
+.board .lt{font:700 15px/1.2 Nunito,sans-serif;color:#cfe3d8;opacity:.85;margin:0 0 8px;letter-spacing:.2px}
+.vis{margin:4px 0 6px}
+.nl{width:100%;overflow:hidden}
+.nl svg{display:block}
+.ax{stroke:var(--chalk);stroke-width:2.5}
+.tk{stroke:var(--chalk);stroke-width:2}
+.lb{font:700 15px Kalam,cursive;text-anchor:middle;fill:var(--chalk)}
+.lb.p{fill:var(--pos)}.lb.n{fill:var(--neg)}
+.hl{fill:none;stroke:#ffe066;stroke-width:3}
+.arc{fill:none;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:0;stroke-linecap:round}
+.arc.r{stroke:var(--pos)}.arc.l{stroke:var(--neg)}
+.go .arc{stroke-dashoffset:1;animation:draw .45s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dist{fill:none;stroke:#ffe066;stroke-width:2;stroke-dasharray:5 5}
+.dl{font:700 14px Kalam,cursive;fill:#ffe066;text-anchor:middle}
+.note{font:700 15px Kalam,cursive;fill:var(--chalk);text-anchor:middle}
+#frog{transition:transform .42s ease-in-out}
+.land{fill:none;stroke:#ffe066;stroke-width:3;transition:opacity .3s}
+.big{font:700 clamp(30px,6vw,58px)/1.15 Kalam,cursive;text-align:center;margin:30px 0 10px}
+.big .p,.eq .p{color:var(--pos)}.big .n,.eq .n{color:var(--neg)}
+.eq{font-size:clamp(20px,2.6vw,26px);line-height:1.6;margin:8px 0}
+.eq div{opacity:0;animation:in .5s forwards}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eq .c{color:#cfe3d8;font-size:.78em}
+.tbl{width:100%;border-collapse:collapse;font-size:clamp(17px,2.2vw,21px)}
+.tbl td,.tbl th{padding:7px 10px;border-bottom:1.5px dashed rgba(243,240,230,.35);text-align:left}
+.tbl th{font-family:Nunito,sans-serif;font-size:14px;color:#cfe3d8}
+.tbl td:last-child,.tbl th:last-child{text-align:right;white-space:nowrap}
+.thermo{display:grid;gap:8px;font-size:18px}
+.trow{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.2em;align-items:center;gap:0}
+.trow .bar{height:22px;border-radius:6px}
+.trow .neg{display:flex;justify-content:flex-end;border-right:2.5px solid var(--chalk)}
+.trow .neg .bar{background:var(--neg)}.trow .pos .bar{background:var(--pos)}
+.trow .v{text-align:right;font-weight:700}
+.thead{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.2em;font:700 13px Nunito,sans-serif;color:#cfe3d8}
+.thead span:nth-child(2){text-align:right;padding-right:6px}.thead span:nth-child(3){padding-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.card{border:2px dashed rgba(243,240,230,.45);border-radius:14px;padding:12px 14px;font-size:19px;line-height:1.45}
+.card h3{margin:0 0 4px;font:700 21px Kalam,cursive;color:#ffe066}
+.recap{list-style:none;padding:0;margin:6px 0;font-size:clamp(18px,2.3vw,22px)}
+.recap li{padding:8px 0 8px 34px;position:relative;border-bottom:1.5px dashed rgba(243,240,230,.25)}
+.recap li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 .1em;font-size:.84em;text-align:center}
+.fr>span:last-child{border-top:2px solid currentColor;padding:0 .14em;min-width:1em}
+.mw{margin-right:.04em}
+.pies{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin:14px 0}
+.pies figure{margin:0;text-align:center;font-size:24px}
+.pies .op{font-size:34px;font-weight:700}
+.pie{display:block;width:180px;max-width:38vw;height:auto}
+.pie .sh{fill:var(--pos);stroke:var(--chalk);stroke-width:2.5}
+.pie .un{fill:rgba(255,255,255,.04);stroke:var(--chalk);stroke-width:2.5}
+.pcap{text-align:center;font-size:26px;margin:4px 0 0}
+.bars{margin:10px 0}
+.brow{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;gap:12px;margin:12px 0;font-size:28px}
+.bar2{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));height:42px;border:2.5px solid var(--chalk);border-radius:6px;overflow:hidden}
+.bar2 i{border-left:2px solid rgba(243,240,230,.75)}.bar2 i:first-child{border-left:0}
+.bar2 i.on{background:var(--pos)}.bar2.b i.on{background:var(--neg)}
+.dots{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:22px 0}
+.grp{display:grid;grid-template-columns:repeat(var(--c),32px);gap:10px;padding:12px;border:2px dashed rgba(243,240,230,.55);border-radius:12px}
+.grp.plain{border-color:transparent}
+.dots i{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--chalk)}
+.dots i.on{background:var(--pos);border-color:var(--pos)}
+.fl{stroke:var(--chalk);stroke-width:1.6}
+.lbw{font:700 18px Kalam,cursive;text-anchor:middle;fill:var(--chalk)}
+.lbf{font:700 16px Kalam,cursive;text-anchor:middle;fill:var(--pos)}
+.grids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:14px 0}
+.g100{display:grid;grid-template-columns:repeat(10,clamp(18px,2.6vw,28px));grid-template-rows:repeat(10,clamp(18px,2.6vw,28px));border:2.5px solid var(--chalk)}
+.g100 i{border:1px solid rgba(243,240,230,.45)}.g100 i.on{background:var(--pos)}
+.pv{width:auto;margin:10px auto;border-collapse:collapse;font-size:clamp(16px,2.2vw,22px)}
+.pv th,.pv td{padding:8px clamp(6px,1.2vw,14px);border:1.5px dashed rgba(243,240,230,.4);text-align:center}
+.pv th{font:700 13px Nunito,sans-serif;color:#cfe3d8}
+.pv td{font:700 clamp(24px,3vw,34px) Kalam,cursive}.pv td.dp,.pv th.dp{color:#ffe066;border-left:0;border-right:0;padding:0 2px}
+.pvw{overflow-x:auto}
+.colw{text-align:center;margin:10px 0}
+.col{display:inline-block;font:700 clamp(28px,4vw,40px)/1.25 Kalam,cursive;text-align:left}
+.crow{display:flex;justify-content:flex-end}.crow span{width:.62em;text-align:center}
+.crow span.dp{color:#ffe066}.cline{border-top:3px solid var(--chalk);margin:4px 0}
+.crow.ans{color:var(--pos)}
+.var{font-style:italic;font-weight:700;padding:0 .04em}
+.stk{text-align:center;margin:16px 0}.stk svg{max-width:100%;height:auto}
+.st{stroke:#f2c76a;stroke-width:7;stroke-linecap:round}.sh2{fill:#e2463b}
+.scale{display:block;margin:6px auto;max-width:100%;height:auto}
+.scale .bm{stroke:var(--chalk);stroke-width:5;stroke-linecap:round}
+.scale .pn{fill:rgba(255,255,255,.08);stroke:var(--chalk);stroke-width:3}
+.scale .sl{font:700 26px Kalam,cursive;fill:var(--pos);text-anchor:middle}
+.scale .sl.r{fill:var(--neg)}.scale .eqs{font:700 34px Kalam,cursive;fill:#ffe066;text-anchor:middle}
+.scale .vi{font-style:italic}
+.q{margin-top:10px}
+.ask{font-size:clamp(20px,2.6vw,25px);line-height:1.4;margin:6px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.opt{min-height:52px;border:2px solid rgba(243,240,230,.6);background:rgba(255,255,255,.06);color:var(--chalk);border-radius:14px;font:700 21px Kalam,cursive;cursor:pointer;padding:6px 10px}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.opt.ok{border-color:var(--ok);background:rgba(134,226,154,.22)}
+.opt.no{border-color:var(--bad);background:rgba(255,154,138,.16);text-decoration:line-through;animation:shake .35s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:1.5em;font-size:19px;margin:12px 0 0}
+.fb.good{color:var(--ok)}.fb.hint{color:#ffe066}
+.replay{margin-top:6px;min-height:40px;border:1.5px solid rgba(243,240,230,.5);background:transparent;color:var(--chalk);border-radius:10px;padding:4px 12px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.score{text-align:center;margin:30px 0}
+.score .n{font:800 clamp(56px,10vw,96px)/1 "Baloo 2",sans-serif;color:#ffe066}
+.controls{display:flex;align-items:center;gap:12px;margin-top:14px}
+.nav{min-height:52px;min-width:110px;border:0;border-radius:14px;font:800 18px "Baloo 2",sans-serif;cursor:pointer;padding:6px 20px}
+#back{background:var(--card);border:1.5px solid var(--line)}
+#next{background:var(--saffron);color:#231403;margin-left:auto}
+#next:disabled{opacity:.45;cursor:not-allowed}
+.prog{flex:1;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:14px;color:var(--soft);font-weight:700}
+.pbar{width:100%;max-width:340px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .3s}
+.tmouth-open{opacity:0}
+.talking .tmouth-open{opacity:1;animation:talk .2s infinite alternate}
+.talking .tmouth-closed{opacity:0}
+.tmouth-open,.teyes,.thead-g{transform-box:fill-box;transform-origin:center}
+.teyes{animation:blink 4.6s infinite}
+.talking .thead-g{animation:bob 1.4s ease-in-out infinite}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1.05)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bob{50%{transform:rotate(-2deg) translateY(-1px)}}
+.start{position:fixed;inset:0;background:rgba(20,16,10,.72);display:grid;place-items:center;z-index:9;padding:20px}
+.start .box{background:var(--card);border-radius:22px;max-width:440px;padding:26px;text-align:center;border:2px solid var(--saffron)}
+.start h2{font:800 30px/1.1 "Baloo 2",sans-serif;margin:6px 0 8px}
+.start p{margin:0 0 16px;color:var(--soft)}
+.start .nav{background:var(--saffron);color:#231403;width:100%}
+.novoice{font-size:13px;color:var(--soft);margin-top:8px}
+@media(max-width:760px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .teacher{position:static;display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px}
+ .tname{margin:0;font-size:14px}
+ .tfig{grid-row:1}
+ .bubble{font-size:16px;min-height:0}
+ .bubble::before{top:18px;left:-11px;margin:0;border:10px solid transparent;border-left:0;border-right:11px solid var(--saffron)}
+ .say-row{grid-column:1/-1}
+ .board{border-width:10px;min-height:0}
+ .nav{min-width:88px;padding:6px 14px}
+}
+@media(min-width:1500px){.wrap{zoom:1.15}}
+@media(min-width:1800px){.wrap{zoom:1.3}}
+@media(min-width:2300px){.wrap{zoom:1.55}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.eq div{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <h1><small>Class 6 Maths · Chapter 11</small>Algebra with Akshatha Ma'am</h1>
+  <div class="tools">
+   <a class="tbtn" href="index.html">All chapters</a>
+   <button class="tbtn" id="vtog" aria-pressed="true">Voice on</button>
+   <select id="speed" aria-label="Speaking speed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.12">Quick</option></select>
+  </div>
+ </header>
+ <nav class="chips" id="chips" aria-label="Lessons"></nav>
+ <main class="stage">
+  <aside class="teacher" id="teacher">
+   <div class="tfig">
+   <svg class="tsvg" viewBox="0 0 200 222" role="img" aria-label="Akshatha Ma'am, your teacher">
+    <circle cx="100" cy="112" r="98" fill="#f6d9a8" opacity=".55"/>
+    <path d="M28 222C32 172 60 150 100 150s68 22 72 72Z" fill="#0f766e"/>
+    <path d="M60 156c20 26 32 46 36 66h17c-8-26-22-48-38-68Z" fill="#e8870e"/>
+    <path d="M150 214c14-30 22-62 10-98" stroke="#0f766e" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <rect x="152" y="76" width="7" height="22" rx="2" fill="#fff" transform="rotate(14 155 87)"/>
+    <circle cx="159" cy="104" r="11" fill="#c08155"/>
+    <rect x="88" y="126" width="24" height="30" rx="9" fill="#b0714a"/>
+    <path d="M84 150q16 18 32 0" fill="#b0714a"/>
+    <g class="thead-g">
+     <circle cx="100" cy="36" r="19" fill="#1d1410"/>
+     <ellipse cx="100" cy="88" rx="50" ry="54" fill="#1d1410"/>
+     <circle cx="55" cy="96" r="8" fill="#c08155"/><circle cx="145" cy="96" r="8" fill="#c08155"/>
+     <circle cx="55" cy="108" r="4" fill="#f2c14e"/><circle cx="145" cy="108" r="4" fill="#f2c14e"/>
+     <ellipse cx="100" cy="96" rx="42" ry="47" fill="#c98a5e"/>
+     <path d="M57 86c2-30 26-40 43-40 20 0 42 10 43 40-12-18-30-24-43-18-12-6-31 0-43 18Z" fill="#1d1410"/>
+     <circle cx="78" cy="112" r="7" fill="#e5816b" opacity=".3"/><circle cx="122" cy="112" r="7" fill="#e5816b" opacity=".3"/>
+     <path d="M74 82q10-6 19 0M107 82q9-6 19 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <g class="teyes"><ellipse cx="84" cy="96" rx="4" ry="5" fill="#1d1410"/><ellipse cx="116" cy="96" rx="4" ry="5" fill="#1d1410"/></g>
+     <g fill="none" stroke="#3b2a20" stroke-width="2.5"><circle cx="84" cy="96" r="12"/><circle cx="116" cy="96" r="12"/><path d="M96 95h8"/></g>
+     <circle cx="100" cy="74" r="3.2" fill="#d62828"/>
+     <path d="M100 102q-4 9 1 11" stroke="#9a5f3d" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+     <path class="tmouth-closed" d="M88 122q12 10 24 0" stroke="#7a2e22" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <ellipse class="tmouth-open" cx="100" cy="124" rx="9" ry="7" fill="#6b1f17"/>
+    </g>
+   </svg>
+   <div class="tname">Akshatha Ma'am</div>
+   </div>
+   <div class="bubble" id="bubble" aria-live="polite"></div>
+   <div class="say-row"><button class="tbtn" id="again">Say it again</button><button class="tbtn" id="hush">Stop</button></div>
+  </aside>
+  <section>
+   <div class="board" id="board"></div>
+   <div class="controls">
+    <button class="nav" id="back">Back</button>
+    <div class="prog"><span id="ptxt"></span><div class="pbar"><i id="pfill"></i></div></div>
+    <button class="nav" id="next">Next</button>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="start" id="start"><div class="box">
+ <h2>Ready for class?</h2>
+ <p>Akshatha Ma'am will explain algebra slowly, with pictures and examples. Turn your sound on, then press the button.</p>
+ <button class="nav" id="go">Start class</button>
+ <div class="novoice" id="novoice"></div>
+</div></div>
+<script>
+{
+const nl=(o)=>Object.assign({t:"nl"},o);
+const LESSONS=[
+{title:"What is a variable?",steps:[
+ {say:"Welcome to <b>Algebra</b>! In algebra, we use letters to stand for numbers. It may sound new, but it is really a game of patterns. Let us start with matchsticks.",vis:{t:"big",html:"<span class='p'>#n</span> &nbsp; <span class='n'>#x</span> &nbsp; <span class='p'>#y</span>"}},
+ {say:"To make the letter V, we need 2 matchsticks. For 2 Vs we need 4 sticks, and for 3 Vs we need 6 sticks.",vis:{t:"sticks",kind:"V",n:3,cap:"3 Vs need 6 matchsticks"}},
+ {say:"Do you see the rule? Number of sticks = 2 × number of Vs. If we make #n Vs, we need 2 × #n sticks. We write this as 2#n.",vis:{t:"pv",head:["Number of Vs","1","2","3","#n"],rows:[["Sticks","2","4","6","2#n"]]}},
+ {say:"The letter #n can be any number: 1, 2, 10 or even 100. Because its value can change, it is called a <b>variable</b>. A number like 2, which never changes, is called a <b>constant</b>.",vis:{t:"cards",items:[["Variable","A letter whose value can change: #n, #x, #y"],["Constant","A fixed number: 2, 7, 100"]]}},
+ {say:"In algebra we usually leave out the multiplication sign. 2 × #n is written as 2#n, and 4 × #a is written as 4#a. The number always comes first.",vis:{t:"eq",lines:["2 × #n = 2#n","4 × #a = 4#a","#x × 5 = 5#x"]}},
+ {ask:"The letter M needs 4 matchsticks. How many sticks are needed for #n Ms?",opts:["4#n","#n + 4","4","#n"],ans:0,hint:"For 1 M we need 4 sticks, for 2 Ms we need 8. What is the pattern?",why:"Each M needs 4 sticks, so #n Ms need 4 × #n = 4#n sticks."},
+ {ask:"Using the rule 2#n, how many matchsticks are needed to make 10 Vs?",opts:["20","12","10","2"],ans:0,hint:"Put #n = 10 into 2#n.",why:"2 × 10 = 20 matchsticks."},
+ {ask:"Which of these is a variable?",opts:["#y","7","100","0"],ans:0,hint:"A variable is a letter that can stand for any number.",why:"#y is a letter whose value can change, so it is a variable. The others are constants."},
+ {ask:"How do we write 6 × #p in algebra?",opts:["6#p","#p6","6 + #p","#p − 6"],ans:0,hint:"Leave out the × sign and write the number first.",why:"6 × #p is written as 6#p."},
+ {say:"Wonderful start! Here is what we learnt.",vis:{t:"recap",items:["In algebra, letters stand for numbers.","A letter whose value can change is a variable.","A fixed number is a constant.","2 × #n is written as 2#n."]}}
+]},
+{title:"Patterns and rules",steps:[
+ {say:"Here is a trickier pattern: squares in a row made with matchsticks. 1 square needs 4 sticks. 2 squares need 7, because they share a side. 3 squares need 10.",vis:{t:"sticks",kind:"sq",n:3,cap:"3 squares need 10 matchsticks"}},
+ {say:"Each new square adds only 3 more sticks. So the rule is 3 times the number of squares, plus 1. That is 3#n + 1. Check it for 3 squares: 3 × 3 + 1 = 10. Yes!",vis:{t:"pv",head:["Squares (#n)","1","2","3","4"],rows:[["Sticks","4","7","10","13"]],cap:"Rule: 3#n + 1"}},
+ {say:"Variables help with ages too. Gargi is 24 years younger than her mother. If her mother's age is #x years, then Gargi's age is #x − 24 years.",vis:{t:"eq",lines:["Mother's age = #x years","Gargi's age = #x − 24 years"]}},
+ {say:"Soaps from a big box fill 4 small boxes, and 8 soaps are left over. If each small box holds #x soaps, then the big box had 4#x + 8 soaps.",vis:{t:"eq",lines:["4 small boxes × #x soaps = 4#x","8 soaps left over","Big box = 4#x + 8"]}},
+ {ask:"Using the rule 3#n + 1, how many matchsticks are needed for 5 squares in a row?",opts:["16","15","20","9"],ans:0,vis:{t:"sticks",kind:"sq",n:5},hint:"Put #n = 5: 3 × 5 + 1.",why:"3 × 5 + 1 = 16 matchsticks."},
+ {ask:"Radhika is 3 years older than her sister Mallika. Mallika is #m years old. How old is Radhika?",opts:["#m + 3","#m − 3","3#m","3"],ans:0,hint:"Older means we add.",why:"Radhika is 3 years older, so her age is #m + 3."},
+ {ask:"Deepica had #x chocolate bars. She gave 5 of them to her friends. How many are left?",opts:["#x − 5","5 − #x","#x + 5","5#x"],ans:0,hint:"Giving away means we take away from #x.",why:"She started with #x and gave away 5, so #x − 5 are left."},
+ {ask:"Vikas buys 3 pens for #x rupees each and pays with a 100 rupee note. How much change does he get?",opts:["100 − 3#x","3#x − 100","100 + 3#x","100 − #x"],ans:0,hint:"First find the cost of 3 pens. Then take it away from 100.",why:"3 pens cost 3#x rupees, so the change is 100 − 3#x rupees."},
+ {say:"Super! Here is the summary.",vis:{t:"recap",items:["Look for a pattern, then write a rule with a variable.","Squares in a row: 3#n + 1 matchsticks.","Gargi's age = #x − 24.","Put a number in place of the variable to check the rule."]}}
+]},
+{title:"Rules with variables",steps:[
+ {say:"Many rules in maths are written with variables. The perimeter of a square is 4 times its side. If the side is #l, the perimeter is 4#l.",vis:{t:"eq",lines:["Square with side #l","Perimeter = #l + #l + #l + #l","= 4#l"]}},
+ {say:"A rectangle has length #l and breadth #b. Its perimeter is #l + #b + #l + #b, which is 2#l + 2#b, or 2(#l + #b). Its area is #l × #b.",vis:{t:"eq",lines:["Perimeter = 2(#l + #b)","Area = #l × #b"]}},
+ {say:"Variables also describe number rules. We know 2 + 5 = 5 + 2. So for any numbers #a and #b, #a + #b = #b + #a. The same is true for multiplication: #a × #b = #b × #a.",vis:{t:"eq",lines:["#a + #b = #b + #a","#a × #b = #b × #a","<span class='c'>the order does not matter</span>"]}},
+ {say:"Here is another one. 3 × (5 + 7) = 3 × 5 + 3 × 7 = 36. In general, #a × (#b + #c) = #a × #b + #a × #c. This is called the distributive property.",vis:{t:"eq",lines:["3 × (5 + 7) = 3 × 5 + 3 × 7 = 36","#a × (#b + #c) = #a × #b + #a × #c"]}},
+ {say:"A cube has 12 equal edges. If each edge is #l long, the total length of all the edges is 12#l.",vis:{t:"eq",lines:["A cube has 12 edges","Each edge = #l","Total = 12#l"]}},
+ {ask:"Each side of an equilateral triangle is #l. What is its perimeter?",opts:["3#l","#l + 3","4#l","#l"],ans:0,hint:"A triangle has 3 equal sides here.",why:"#l + #l + #l = 3#l."},
+ {ask:"Using 2(#l + #b), what is the perimeter of a rectangle with length 7 cm and breadth 4 cm?",opts:["22 cm","28 cm","11 cm","14 cm"],ans:0,hint:"First add 7 + 4, then multiply by 2.",why:"2 × (7 + 4) = 2 × 11 = 22 cm."},
+ {ask:"Which rule shows that the order of adding does not matter?",opts:["#a + #b = #b + #a","#a × (#b + #c) = #a#b + #a#c","#a + 0 = #a","#a − #b = #b − #a"],ans:0,hint:"Look for the rule where the two numbers simply swap places.",why:"#a + #b = #b + #a shows that we can add in any order."},
+ {ask:"A regular pentagon has 5 equal sides of length #l. What is its perimeter?",opts:["5#l","#l + 5","10#l","#l"],ans:0,hint:"Add #l five times.",why:"5 sides of length #l make 5#l."},
+ {say:"Excellent! Remember these rules.",vis:{t:"recap",items:["Perimeter of a square = 4#l.","Perimeter of a rectangle = 2(#l + #b), area = #l × #b.","#a + #b = #b + #a and #a × #b = #b × #a.","#a × (#b + #c) = #a × #b + #a × #c."]}}
+]},
+{title:"Writing expressions",steps:[
+ {say:"An <b>algebraic expression</b> mixes numbers and variables with plus, minus, times or divide. For example: #x + 7, #y − 9, 4#a, and #n divided by 5.",vis:{t:"pv",head:["In words","Expression"],rows:[["7 added to #x","#x + 7"],["9 subtracted from #y","#y − 9"],["4 multiplied by #a","4#a"],["#n divided by 5","{#n/5}"]]}},
+ {say:"Listen carefully to the order. '4 less than #x' means start with #x and take away 4. That is #x − 4. But '#x less than 4' means 4 − #x.",vis:{t:"eq",lines:["4 less than #x = #x − 4","#x less than 4 = 4 − #x","<span class='c'>start with the number after 'than'</span>"]}},
+ {say:"Three more than 5 times #x. First, 5 times #x is 5#x. Then add 3. So the expression is 5#x + 3.",vis:{t:"eq",lines:["5 times #x = 5#x","3 more = 5#x + 3"]}},
+ {say:"#y less than the sum of #x and 3. The sum of #x and 3 is #x + 3. Then take away #y. So the expression is (#x + 3) − #y.",vis:{t:"eq",lines:["sum of #x and 3 = #x + 3","#y less than that = (#x + 3) − #y"]}},
+ {ask:"Write '11 added to #p' as an expression.",opts:["#p + 11","11#p","#p − 11","{#p/11}"],ans:0,hint:"'Added to' means plus.",why:"11 added to #p is #p + 11."},
+ {ask:"Write '#x divided by 13' as an expression.",opts:["{#x/13}","13#x","#x − 13","{13/#x}"],ans:0,hint:"Divided by 13 means 13 goes at the bottom.",why:"#x divided by 13 is #x over 13."},
+ {ask:"Write '8 subtracted from #a' as an expression.",opts:["#a − 8","8 − #a","8#a","#a + 8"],ans:0,hint:"Start with #a, then take away 8.",why:"8 subtracted from #a means #a − 8."},
+ {ask:"Write '3 added to 2 times #p' as an expression.",opts:["2#p + 3","3#p + 2","5#p","2 + 3#p"],ans:0,hint:"First 2 times #p, then add 3.",why:"2 times #p is 2#p. Adding 3 gives 2#p + 3."},
+ {say:"Brilliant! Here is the summary.",vis:{t:"recap",items:["An expression mixes numbers and variables with +, −, × and ÷.","'4 less than #x' is #x − 4.","'5 times #x plus 3' is 5#x + 3.","Read slowly and write the steps in order."]}}
+]},
+{title:"Expressions in daily life",steps:[
+ {say:"Let Priya's present age be #x years. In 8 years, she will be #x + 8 years old. Five years ago, she was #x − 5 years old.",vis:{t:"eq",lines:["Priya now = #x years","8 years from now = #x + 8","5 years ago = #x − 5"]}},
+ {say:"Priya's grand-uncle is 6 times her age, so he is 6#x years old. Her father is 7 years more than 3 times her age, so he is 3#x + 7 years old.",vis:{t:"eq",lines:["Grand-uncle = 6#x","Father = 3#x + 7"]}},
+ {say:"A park's length is 3 metres more than 2 times its breadth. If the breadth is #b metres, the length is 2#b + 3 metres.",vis:{t:"eq",lines:["Breadth = #b metres","Length = 2#b + 3 metres"]}},
+ {say:"A car travels at #x km per hour for 5 hours. After that, it still has 20 km to go. So the total distance is 5#x + 20 km.",vis:{t:"eq",lines:["Distance in 5 hours = 5#x km","20 km more","Total = 5#x + 20 km"]}},
+ {ask:"Anil is #x years old. How old will he be 7 years from now?",opts:["#x + 7","#x − 7","7#x","7 − #x"],ans:0,hint:"In the future, his age will grow.",why:"7 years from now, he will be #x + 7."},
+ {ask:"A pen costs #p rupees. A book costs 5 times as much. How much does the book cost?",opts:["5#p rupees","#p + 5 rupees","{#p/5} rupees","5 rupees"],ans:0,hint:"5 times as much means multiply by 5.",why:"5 times #p is 5#p rupees."},
+ {ask:"Renu is twice her daughter's age. Her daughter is #x years old. How old is Renu?",opts:["2#x","#x + 2","#x − 2","{#x/2}"],ans:0,hint:"Twice means 2 times.",why:"Twice #x is 2#x."},
+ {ask:"Our class has #n students. The school has 15 times as many. How many students are in the school?",opts:["15#n","#n + 15","{#n/15}","15"],ans:0,hint:"15 times as many means multiply by 15.",why:"15 times #n is 15#n students."},
+ {say:"Great job! Here is the summary.",vis:{t:"recap",items:["Future age: add. Past age: subtract.","'Times as many' means multiply.","Length = 2#b + 3 when it is 3 more than twice the breadth.","Distance = speed × time."]}}
+]},
+{title:"What is an equation?",steps:[
+ {say:"An <b>equation</b> is a statement that says two things are equal. It always has an equals sign. For example, 3#x + 2 = 11.",vis:{t:"scale",l:"3#x + 2",r:"11"}},
+ {say:"The part on the left of the equals sign is called the left hand side, or LHS. The part on the right is the right hand side, or RHS. In an equation, LHS = RHS, just like a balanced scale.",vis:{t:"cards",items:[["LHS","Left hand side: 3#x + 2"],["RHS","Right hand side: 11"],["Balanced","LHS = RHS"]]}},
+ {say:"Not everything is an equation. #x + 3 > 7 has no equals sign, so it is not an equation. And {8/2} = 4 is true, but it has no variable, so we do not call it an equation here.",vis:{t:"cards",items:[["Equation","14 = #x + 3 (equals sign and a variable)"],["Not an equation","#p − 3 > 7 (no equals sign)"],["Not an equation","{8/2} = 4 (no variable)"]]}},
+ {say:"The value of the variable that makes LHS equal to RHS is called the <b>solution</b>. One way to find it is trial and error. For 5#x = 20, try #x = 1, 2, 3 and 4. When #x = 4, LHS = 20 = RHS. So the solution is #x = 4.",vis:{t:"pv",head:["#x","LHS = 5#x","RHS","Equal?"],rows:[["1","5","20","No"],["2","10","20","No"],["3","15","20","No"],["4","20","20","Yes"]]}},
+ {ask:"Which of these is an equation?",opts:["14 = #x + 3","#p − 3 > 7","{8/2} = 4","5#y + 3"],ans:0,hint:"An equation has an equals sign and a variable.",why:"14 = #x + 3 has an equals sign and a variable, so it is an equation."},
+ {ask:"Write as an equation: 'Five less than a number #x is 12.'",opts:["#x − 5 = 12","5 − #x = 12","#x + 5 = 12","5#x = 12"],ans:0,hint:"Five less than #x means #x − 5.",why:"Five less than #x is #x − 5, and it equals 12. So #x − 5 = 12."},
+ {ask:"Which value of #p solves 7#p = 84? Try 10, 12 and 15.",opts:["10","12","15"],ans:1,hint:"Work out 7 × 10, 7 × 12 and 7 × 15.",why:"7 × 12 = 84, so #p = 12 makes LHS equal to RHS."},
+ {ask:"Is #x = 3 the solution of 3#x = 9?",opts:["Yes","No"],ans:0,hint:"Put 3 in place of #x and check.",why:"3 × 3 = 9, so LHS = RHS. Yes, #x = 3 is the solution."},
+ {say:"Fantastic! Remember these points.",vis:{t:"recap",items:["An equation has an equals sign and a variable.","LHS = left hand side, RHS = right hand side.","The solution makes LHS = RHS.","Trial and error: try values until both sides match."]}}
+]},
+{title:"Solving equations",steps:[
+ {say:"Think of an equation as a balanced scale. To keep it balanced, whatever you do to one side, you must do to the other side too.",vis:{t:"scale",l:"#x − 3",r:"8"}},
+ {say:"Solve #x − 3 = 8. To get #x alone, add 3 to both sides. #x − 3 + 3 = 8 + 3. So #x = 11. Check: 11 − 3 = 8. Correct!",vis:{t:"eq",lines:["#x − 3 = 8","#x − 3 + 3 = 8 + 3","#x = 11","<span class='c'>check: 11 − 3 = 8 ✓</span>"]}},
+ {say:"Solve #y + 7 = 5. Subtract 7 from both sides. #y = 5 − 7, which is −2. Check: −2 + 7 = 5. Correct!",vis:{t:"eq",lines:["#y + 7 = 5","#y + 7 − 7 = 5 − 7","#y = −2","<span class='c'>check: −2 + 7 = 5 ✓</span>"]}},
+ {say:"Solve 2#y = −8. Divide both sides by 2, so #y = −4. And for 4#x over 5 = 8, multiply both sides by 5 to get 4#x = 40. Then divide by 4 to get #x = 10.",vis:{t:"eq",lines:["2#y = −8 → #y = −4","{4#x/5} = 8 → 4#x = 40 → #x = 10"]}},
+ {say:"Here is a shortcut called <b>transposing</b>. Move a term to the other side and change its sign. For 4#x − 8 = #x + 7, move #x to the left and −8 to the right. 4#x − #x = 7 + 8, so 3#x = 15, and #x = 5.",vis:{t:"eq",lines:["4#x − 8 = #x + 7","4#x − #x = 7 + 8","3#x = 15","#x = 5"]}},
+ {ask:"Solve #x + 7 = 18.",opts:["11","25","−11","7"],ans:0,vis:{t:"scale",l:"#x + 7",r:"18"},hint:"Subtract 7 from both sides.",why:"#x = 18 − 7 = 11."},
+ {ask:"Solve #x − 5 = 6.",opts:["11","1","−1","30"],ans:0,hint:"Add 5 to both sides.",why:"#x = 6 + 5 = 11."},
+ {ask:"Solve 3#q = 21.",opts:["7","18","24","63"],ans:0,hint:"Divide both sides by 3.",why:"#q = 21 ÷ 3 = 7."},
+ {ask:"Solve 2#x + 7 = 19.",opts:["6","13","12","3"],ans:0,hint:"First subtract 7 from both sides. Then divide by 2.",why:"2#x = 19 − 7 = 12, so #x = 12 ÷ 2 = 6."},
+ {ask:"Solve {#m/3} = 4.",opts:["12","7","1","{4/3}"],ans:0,hint:"Multiply both sides by 3.",why:"#m = 4 × 3 = 12."},
+ {say:"You are solving like a pro! Here is the summary.",vis:{t:"recap",items:["Do the same thing to both sides to keep the balance.","Undo + with −, and undo − with +.","Undo × with ÷, and undo ÷ with ×.","Always check your answer by putting it back in."]}}
+]},
+{title:"Word problems",steps:[
+ {say:"Equations help us solve puzzles! Step 1: let the unknown number be #x. Step 2: write the equation. Step 3: solve it. Step 4: check your answer.",vis:{t:"cards",items:[["Step 1","Let the unknown be #x"],["Step 2","Write the equation"],["Step 3","Solve it"],["Step 4","Check the answer"]]}},
+ {say:"11 added to twice a number gives 35. Find the number. Let the number be #x. Then 2#x + 11 = 35. So 2#x = 24, and #x = 12. Check: 2 × 12 + 11 = 35. Correct!",vis:{t:"eq",lines:["2#x + 11 = 35","2#x = 35 − 11 = 24","#x = 12"]}},
+ {say:"The sum of two consecutive numbers is 49. Let the first number be #x. The next number is #x + 1. So #x + #x + 1 = 49. Then 2#x = 48, and #x = 24. The numbers are 24 and 25.",vis:{t:"eq",lines:["#x + (#x + 1) = 49","2#x + 1 = 49","2#x = 48, so #x = 24","The numbers are 24 and 25"]}},
+ {say:"The length of a rectangle is 5 cm more than its breadth, and its perimeter is 58 cm. Let the breadth be #x. Then the length is #x + 5. So 2 times (#x + 5 + #x) = 58. That gives 4#x + 10 = 58, so 4#x = 48 and #x = 12. The breadth is 12 cm and the length is 17 cm.",vis:{t:"eq",lines:["2(#x + 5 + #x) = 58","4#x + 10 = 58","4#x = 48, so #x = 12","Breadth 12 cm, length 17 cm"]}},
+ {say:"Ajay is four times as old as his son. After 16 years, he will be twice as old as his son. Let the son's age be #x, so Ajay is 4#x. In 16 years: 4#x + 16 = 2(#x + 16). So 4#x + 16 = 2#x + 32. Then 2#x = 16, and #x = 8. The son is 8 years old.",vis:{t:"eq",lines:["4#x + 16 = 2(#x + 16)","4#x + 16 = 2#x + 32","2#x = 16, so #x = 8","The son is 8 years old"]}},
+ {ask:"Thrice a number increased by 4 gives 43. What is the number?",opts:["13","39","47","15"],ans:0,hint:"Write 3#x + 4 = 43. Subtract 4, then divide by 3.",why:"3#x = 43 − 4 = 39, so #x = 13."},
+ {ask:"Twice a number decreased by 8 gives 50. What is the number?",opts:["29","21","58","42"],ans:0,hint:"Write 2#x − 8 = 50. Add 8, then divide by 2.",why:"2#x = 50 + 8 = 58, so #x = 29."},
+ {ask:"The sum of two consecutive numbers is 53. What are they?",opts:["26 and 27","25 and 28","27 and 28","26 and 26"],ans:0,hint:"Write #x + (#x + 1) = 53.",why:"2#x + 1 = 53, so 2#x = 52 and #x = 26. The numbers are 26 and 27."},
+ {ask:"Aaryav is 3 years younger than his sister Keya. The sum of their ages is 27. How old is Keya?",opts:["15","12","13","14"],ans:0,hint:"Let Keya be #x. Then Aaryav is #x − 3. Add them to get 27.",why:"#x + (#x − 3) = 27, so 2#x = 30 and #x = 15. Keya is 15 and Aaryav is 12."},
+ {say:"You are an algebra star! Here is the summary.",vis:{t:"recap",items:["Let the unknown be #x.","Turn the words into an equation.","Solve it step by step.","Check the answer in the story."]}}
+]},
+{title:"Final challenge",final:true,steps:[
+ {say:"Time for the <b>final challenge</b>! Eight questions from the whole Algebra chapter. Take your time. If you get stuck, I will give you a hint.",vis:{t:"big",html:"<span class='p'>8</span> questions"}},
+ {ask:"Write '#y multiplied by 9' as an expression.",opts:["9#y","#y + 9","#y − 9","{#y/9}"],ans:0,hint:"Multiplied by 9 means 9 times.",why:"#y multiplied by 9 is 9#y."},
+ {ask:"Each V needs 2 matchsticks. What is the rule for #n Vs?",opts:["2#n","#n + 2","#n − 2","2"],ans:0,hint:"2 sticks for every V.",why:"#n Vs need 2 × #n = 2#n matchsticks."},
+ {ask:"What is the perimeter of a square with side #l?",opts:["4#l","#l + 4","2#l","#l × #l"],ans:0,hint:"A square has 4 equal sides.",why:"#l + #l + #l + #l = 4#l."},
+ {ask:"Which of these is an equation?",opts:["#x + 5 = 9","#x + 5","#x > 5","5 + 4"],ans:0,hint:"Look for an equals sign and a variable.",why:"#x + 5 = 9 has an equals sign and a variable."},
+ {ask:"Solve #x + 9 = 15.",opts:["6","24","−6","9"],ans:0,hint:"Subtract 9 from both sides.",why:"#x = 15 − 9 = 6."},
+ {ask:"Solve 4#y = 28.",opts:["7","24","32","112"],ans:0,hint:"Divide both sides by 4.",why:"#y = 28 ÷ 4 = 7."},
+ {ask:"Solve 3#x − 2 = 13.",opts:["5","11","15","3"],ans:0,hint:"Add 2 to both sides, then divide by 3.",why:"3#x = 13 + 2 = 15, so #x = 5."},
+ {ask:"Seven times a number is 42. What is the number?",opts:["6","35","49","294"],ans:0,hint:"Write 7#x = 42.",why:"7#x = 42, so #x = 42 ÷ 7 = 6."},
+ {say:"",vis:{t:"score"}}
+]}
+];
+
+const FRX=/\{(?:(\d+) )?([\d☐#a-z]+)\/([\d☐#a-z]+)\}/g;
+const VN={a:"eh",b:"bee",c:"see",l:"el",m:"em",n:"en",p:"pee",q:"queue",x:"ex",y:"why",h:"aitch"};
+const fx=t=>String(t).replace(FRX,(m,w,n,d)=>`${w?`<span class="mw">${w}</span>`:""}<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/#([a-z])(?![0-9a-f])/g,'<i class="var">$1</i>');
+const ORD={2:"half",3:"third",4:"fourth",5:"fifth",6:"sixth",7:"seventh",8:"eighth",9:"ninth",10:"tenth",11:"eleventh",12:"twelfth",13:"thirteenth",14:"fourteenth",15:"fifteenth",16:"sixteenth",17:"seventeenth",18:"eighteenth",19:"nineteenth",20:"twentieth",21:"twenty first",24:"twenty fourth",30:"thirtieth",36:"thirty sixth",25:"twenty fifth",100:"hundredth",1000:"thousandth"};
+function frW(n,d){if(n.includes("#")||d.includes("#"))return " "+n+" over "+d+" ";if(n==="☐")return " blank over "+d+" ";if(d==="☐")return " "+n+" over blank ";const o=ORD[+d];if(!o)return " "+n+" over "+d+" ";if(n==="1")return d==="2"?" one half ":" one "+o+" ";return " "+n+" "+(d==="2"?"halves":o+"s")+" "}
+const $=s=>document.querySelector(s);
+const board=$("#board"),bubble=$("#bubble"),teacher=$("#teacher");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let li=0,si=0,voiceOn=true,rate=1,curNL=null;
+const SCORE_SAY="Well done! You have finished the whole algebra chapter. Look at your score on the board. If you missed some questions, you can go back to any lesson and practise again.";
+let store={};try{store=JSON.parse(localStorage.getItem("alg11")||"{}")}catch(e){}
+store.done=store.done||{};store.ans=store.ans||{};
+const save=()=>{try{localStorage.setItem("alg11",JSON.stringify(store))}catch(e){}};
+const fmt=k=>k<0?"−"+(-k):String(k);
+const PRAISE=["Correct! ","Very good! ","Excellent! ","Well done! ","Super! ","That's right! "];
+
+/* ---------- voice: pre-recorded clips, browser voice only as a fallback ---------- */
+const hasTTS="speechSynthesis" in window;
+let tok=0,audio=null,lastKey="",lastText="";
+const praiseFor=(l,s)=>PRAISE[(l*7+s)%PRAISE.length];
+const UNIT={km:["kilometre","kilometres"],kg:["kilogram","kilograms"],cm:["centimetre","centimetres"],mm:["millimetre","millimetres"],mL:["millilitre","millilitres"],m:["metre","metres"],g:["gram","grams"],L:["litre","litres"]};
+function toSpeech(h){
+ let s=h.replace(FRX,(m,w,n,d)=>w&&n==="1"&&ORD[+d]?" "+w+" and a "+ORD[+d]+" ":(w?" "+w+" and":"")+frW(n,d)).replace(/(\d)?#([a-z])/g,(m,dg,l)=>(dg?dg:"")+" "+VN[l]+" ").replace(/\bLHS\b/g,"L H S").replace(/\bRHS\b/g,"R H S").replace(/\(/g," open bracket ").replace(/\)/g," close bracket ").replace(/✓/g,"").replace(/([A-Za-z])-([A-Za-z])/g,"$1 $2").replace(/×/g," times ").replace(/÷/g," divided by ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/−/g,"-");
+ s=s.replace(/\|\s*(-?\d+)\s*\|/g," absolute value of $1 ")
+  .replace(/₹\s?(\d+(?:\.\d+)?)/g,"$1 rupees").replace(/°C/g," degrees").replace(/(\d+(?:\.\d+)?)\s?(km|kg|cm|mm|mL|m|g|L)\b/g,(m,n,u)=>n+" "+(UNIT[u][n==="1"?0:1])).replace(/\b(cm|mm|km|kg|mL)\b/g,u=>UNIT[u][0])
+  .replace(/☐/g," blank ").replace(/…|\.\.\./g,", ").replace(/[←→]/g,", ")
+  .replace(/(^|[^\w])-(\d)/g,"$1 minus $2").replace(/(\w)\s*-\s*(\w)/g,"$1 minus $2")
+  .replace(/\+/g," plus ").replace(/≠/g," is not equal to ").replace(/=/g," equals ")
+  .replace(/\s>\./g," the greater than sign.").replace(/\s<\./g," the less than sign.").replace(/\s=\./g," the equals sign.").replace(/\s>\s/g," is greater than ").replace(/\s<\s/g," is less than ").replace(/[()\[\]]/g," ").replace(/\s-\s/g," minus ").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1");
+ return s.trim();
+}
+function stop(){tok++;if(audio){audio.onended=audio.onerror=null;audio.pause()}if(hasTTS)speechSynthesis.cancel();teacher.classList.remove("talking")}
+function tts(h,my){
+ if(!hasTTS||my!==tok){teacher.classList.remove("talking");return}
+ const parts=(toSpeech(h).match(/(?:[^.!?]|\.(?=\d))+[.!?]*/g)||[]).map(p=>p.trim()).filter(Boolean);
+ let left=parts.length;if(!left){teacher.classList.remove("talking");return}
+ parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="en-IN";u.rate=rate*.92;
+  u.onend=u.onerror=()=>{if(my===tok&&--left<=0)teacher.classList.remove("talking")};speechSynthesis.speak(u)});
+}
+function speak(h,key){
+ stop();lastText=h;lastKey=key;if(!voiceOn||!h)return;
+ const my=tok;teacher.classList.add("talking");
+ audio=new Audio("a11/"+key+".mp3");audio.preservesPitch=true;audio.playbackRate=rate;
+ audio.onended=()=>{if(my===tok)teacher.classList.remove("talking")};
+ audio.onerror=()=>tts(h,my);
+ audio.play().catch(e=>{if(e&&e.name==="NotAllowedError")teacher.classList.remove("talking");else tts(h,my)});
+}
+
+/* ---------- visuals ---------- */
+const CITIES=[["Jaipur",32],["Agra",22],["Shimla",-4],["Srinagar",-7],["Leh",-12]];
+function visHTML(v){
+ switch(v.t){
+ case "hero":return `<div class="big" style="margin-top:56px"><span class="n">… −3 −2 −1</span> 0 <span class="p">1 2 3 …</span></div><p style="text-align:center;font-size:22px;margin:0">Chapter 6 · Integers</p>`;
+ case "big":return `<div class="big">${v.html}</div>`;
+ case "eq":return `<div class="eq">${v.lines.map((l,i)=>`<div style="animation-delay:${i*.7}s">${l}</div>`).join("")}</div>`;
+ case "table":return `<table class="tbl"><tr>${v.head.map(h=>`<th>${h}</th>`).join("")}</tr>${v.rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1][0]==="−"?"n":"p"}" style="color:var(--${r[1][0]==="−"?"neg":"pos"})">${r[1]}</td></tr>`).join("")}</table>`;
+ case "cards":return `<div class="cards">${v.items.map(c=>`<div class="card"><h3>${c[0]}</h3>${c[1]}</div>`).join("")}</div>`;
+ case "recap":return `<p class="lt">Remember</p><ul class="recap">${v.items.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ case "thermo":{const rows=CITIES.filter(c=>!v.only||v.only.includes(c[0]));return `<div class="thead"><span></span><span>below 0</span><span>above 0</span><span></span></div><div class="thermo">${rows.map(([n,t])=>`<div class="trow"><span>${n}</span><span class="neg">${t<0?`<i class="bar" style="width:${-t/32*100}%"></i>`:""}</span><span class="pos">${t>0?`<i class="bar" style="display:block;width:${t/32*100}%"></i>`:""}</span><span class="v" style="color:var(--${t<0?"neg":"pos"})">${t>0?"+":""}${fmt(t)}°C</span></div>`).join("")}</div>`}
+ case "sea":return `<svg viewBox="0 0 420 250" style="width:100%;max-height:300px" role="img" aria-label="A bird above sea level and a fish below sea level">
+  <rect x="0" y="0" width="420" height="125" fill="#3a6e8f" opacity=".35"/><rect x="0" y="125" width="420" height="125" fill="#1b4f72" opacity=".75"/>
+  <path d="M0 125q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#bfe6ff" stroke-width="3"/>
+  <text x="410" y="118" text-anchor="end" class="note">sea level = 0</text>
+  <path d="M110 40q14-14 28 0q14-14 28 0" fill="none" stroke="#f3f0e6" stroke-width="4" stroke-linecap="round"/>
+  <text x="180" y="44" class="note" style="text-anchor:start;fill:var(--pos)">+200 m</text>
+  <line x1="138" y1="52" x2="138" y2="122" stroke="#ffe066" stroke-dasharray="5 5" stroke-width="2"/>
+  <g transform="translate(250 200)"><ellipse rx="24" ry="12" fill="#ffb057"/><path d="M22 0l16-12v24z" fill="#ffb057"/><circle cx="-12" cy="-3" r="3" fill="#1d1410"/></g>
+  <text x="290" y="236" class="note" style="text-anchor:start;fill:var(--neg)">−50 m</text>
+  <line x1="250" y1="186" x2="250" y2="128" stroke="#ffe066" stroke-dasharray="5 5" stroke-width="2"/></svg>`;
+ case "pies":return `<div class="pies">${v.items.map(it=>`${it.op?`<span class="op">${it.op}</span>`:""}<figure>${pieSVG(it.n,it.k)}${it.l?`<figcaption>${it.l}</figcaption>`:""}</figure>`).join("")}</div>${v.cap?`<p class="pcap">${v.cap}</p>`:""}`;
+ case "bars":return `<div class="bars">${v.rows.map(r=>`<div class="brow"><span>${r.l||""}</span><div class="bar2${r.c?" b":""}" style="--n:${r.n}">${Array.from({length:r.n},(_,i)=>`<i class="${i<r.k?"on":""}"></i>`).join("")}</div></div>`).join("")}</div>`;
+ case "dots":{const per=v.n/v.g;let idx=0,o="";for(let j=0;j<v.g;j++){let g="";for(let i=0;i<per;i++){g+=`<i class="${idx<v.k?"on":""}"></i>`;idx++}o+=`<div class="grp${v.g===1?" plain":""}" style="--c:${v.c}">${g}</div>`}return `<div class="dots">${o}</div>`}
+ case "grid":{let left=v.k,o="";const n=Math.max(1,Math.ceil(v.k/100));for(let j=0;j<n;j++){const k=Math.min(100,left);left-=k;o+=`<div class="g100">${Array.from({length:100},(_,i)=>`<i class="${i<k?"on":""}"></i>`).join("")}</div>`}return `<div class="grids">${o}</div>`}
+ case "pv":return `<div class="pvw"><table class="pv"><tr>${v.head.map(h=>`<th${h==="."?' class="dp"':""}>${h==="."?"":h}</th>`).join("")}</tr>${v.rows.map(r=>`<tr>${r.map(c=>`<td${c==="."?' class="dp"':""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>${v.cap?`<p class="pcap">${v.cap}</p>`:""}`;
+ case "col":{const all=[...v.rows,v.ans||""];const L=Math.max(...all.map(r=>r.length))+1;const line=(t,c)=>`<div class="crow${c?" "+c:""}">${t.split("").map(ch=>`<span${ch==="."?' class="dp"':""}>${ch===" "?"&nbsp;":ch}</span>`).join("")}</div>`;const last=v.rows.length-1;return `<div class="colw"><div class="col">${v.rows.map((r,i)=>line(i===last&&v.op?v.op+r.padStart(L-1," "):r.padStart(L," "))).join("")}<div class="cline"></div>${v.ans?line(v.ans.padStart(L," "),"ans"):line(" ".repeat(L),"ans")}</div></div>${v.cap?`<p class="pcap" style="font-size:18px;color:#cfe3d8">${v.cap}</p>`:""}`}
+ case "sticks":return `<div class="stk">${sticksSVG(v.kind,v.n)}${v.cap?`<p class="pcap">${v.cap}</p>`:""}</div>`;
+ case "scale":{const sv=t=>t.replace(/#([a-z])/g,'<tspan class="vi">$1</tspan>');return `<svg class="scale" viewBox="0 0 460 250" width="460" height="250" role="img" aria-label="Balanced scale"><path d="M200 240h60l-30-30z" fill="var(--chalk)"/><line x1="230" y1="215" x2="230" y2="60" class="bm"/><line x1="70" y1="60" x2="390" y2="60" class="bm"/><circle cx="230" cy="60" r="7" fill="#ffe066"/><path d="M70 60l-45 90M70 60l45 90M390 60l-45 90M390 60l45 90" stroke="var(--chalk)" stroke-width="2" fill="none"/><path d="M15 150h110a55 22 0 0 1-110 0z" class="pn"/><path d="M335 150h110a55 22 0 0 1-110 0z" class="pn"/><text x="70" y="140" class="sl">${sv(v.l)}</text><text x="390" y="140" class="sl r">${sv(v.r)}</text><text x="230" y="40" class="eqs">=</text></svg>`}
+ case "fnl":return `<div class="nl"></div>`;
+ case "nl":return `<div class="nl"></div>${v.jump?`<button class="replay" id="replay">Watch again</button>`:""}`;
+ case "score":{const L=LESSONS[li];let ok=0,tot=0;L.steps.forEach((s,i)=>{if(s.ask){tot++;const a=store.ans[li+"-"+i];if(a&&a.first)ok++}});return `<div class="score"><div class="n">${ok} / ${tot}</div><p style="font-size:24px;margin:8px 0">right on the first try</p><p style="font-size:20px">${ok===tot?"Perfect score! You are an algebra champion.":ok>=tot-2?"Great job! Just a little more practice.":"Good effort! Go back to any lesson above and try again."}</p></div>`}
+ }return "";
+}
+function sticksSVG(kind,n){const s=60,L=[];let W;if(kind==="sq"){for(let i=0;i<n;i++){L.push([i*s,0,(i+1)*s,0]);L.push([i*s,s,(i+1)*s,s])}for(let i=0;i<=n;i++)L.push([i*s,0,i*s,s]);W=n*s}else{const g=s*.95;for(let i=0;i<n;i++){const x=i*g;L.push([x,0,x+s*.35,s]);L.push([x+s*.7,0,x+s*.35,s])}W=(n-1)*g+s*.7}
+ const p=14,o=L.map(([a,b,c,d])=>{const dx=c-a,dy=d-b,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,a2=a+ux*6,b2=b+uy*6,c2=c-ux*6,d2=d-uy*6;return `<line x1="${(a2+p).toFixed(1)}" y1="${(b2+p).toFixed(1)}" x2="${(c2+p).toFixed(1)}" y2="${(d2+p).toFixed(1)}" class="st"/><circle cx="${(a2+p).toFixed(1)}" cy="${(b2+p).toFixed(1)}" r="5.5" class="sh2"/>`}).join("");
+ return `<svg viewBox="0 0 ${W+2*p} ${s+2*p}" width="${(W+2*p)*1.9}" height="${(s+2*p)*1.9}" role="img" aria-label="${L.length} matchsticks">${o}</svg>`}
+function pieSVG(n,k){const S=140,c=S/2,r=S/2-5;let o="";if(n===1)o=`<circle cx="${c}" cy="${c}" r="${r}" class="${k?"sh":"un"}"/>`;else for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;o+=`<path d="M${c} ${c}L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)}Z" class="${i<k?"sh":"un"}"/>`}return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" class="pie" role="img" aria-label="${k} of ${n} parts shaded">${o}</svg>`}
+function drawFNL(box,v){
+ const W=Math.max(280,box.clientWidth||600),H=140,d=v.d,M=v.m||1,N=d*M,pad=26,st=(W-2*pad)/N,X=i=>pad+i*st,y=62;
+ const lab=v.lab||[],hl=v.hl||[];let o=`<line x1="${pad-14}" y1="${y}" x2="${W-pad+14}" y2="${y}" class="ax"/><path d="M${W-pad+18} ${y}l-9-6v12z" fill="var(--chalk)"/>`;
+ for(let i=0;i<=N;i++){const w=i%d===0;o+=`<line x1="${X(i)}" y1="${y-(w?11:7)}" x2="${X(i)}" y2="${y+(w?11:7)}" class="tk"/>`;
+  if(w)o+=`<text x="${X(i)}" y="${y+34}" class="lbw">${i/d}</text>`;
+  else if(lab.includes(i)&&v.dec){o+=`<text x="${X(i)}" y="${y+32}" class="lbf">${(i/d).toFixed(1)}</text>`}
+  else if(lab.includes(i)){let n=i,wh="";if(v.mixed&&i>d){wh=Math.floor(i/d);n=i%d}const x=X(i)+(wh?8:0);o+=(wh?`<text x="${X(i)-9}" y="${y+40}" class="lbf">${wh}</text>`:"")+`<text x="${x}" y="${y+30}" class="lbf">${n}</text><line x1="${x-8}" x2="${x+8}" y1="${y+35}" y2="${y+35}" class="fl" style="stroke:var(--pos)"/><text x="${x}" y="${y+50}" class="lbf">${d}</text>`}}
+ hl.forEach(i=>o+=`<circle cx="${X(i)}" cy="${y}" r="9" class="hl"/>`);
+ if(v.pt!=null)o+=`<circle cx="${X(v.pt)}" cy="${y}" r="8" fill="#ffe066"/><text x="${X(v.pt)}" y="${y-18}" class="dl" style="font-size:22px">?</text>`;
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fraction number line">${o}</svg>`;box.dataset.w=W;
+}
+function draw(box,v,anim){if(v.t==="fnl")drawFNL(box,v);else drawNL(box,v,anim)}
+function drawNL(box,v,anim){
+ const W=Math.max(280,box.clientWidth||600),H=150,min=v.min??-5,max=v.max??5,n=max-min,pad=24,st=(W-2*pad)/n,X=k=>pad+(k-min)*st,y=96;
+ const thin=st<30,hl=v.hl||[],end=v.start!=null&&v.jump?v.start+v.jump:null;
+ let o=`<line x1="${pad-16}" y1="${y}" x2="${W-pad+16}" y2="${y}" class="ax"/><path d="M${pad-18} ${y}l9-6v12zM${W-pad+18} ${y}l-9-6v12z" fill="var(--chalk)"/>`;
+ for(let k=min;k<=max;k++){
+  const shown=!v.only||k===0||(v.only==="pos"&&k>0);
+  if(!shown)continue;
+  o+=`<line x1="${X(k)}" y1="${y-8}" x2="${X(k)}" y2="${y+8}" class="tk"/>`;
+  const lab=!(v.hide||[]).includes(k)&&(!thin||k%2===0||hl.includes(k)||k===v.start||k===end);
+  if(lab)o+=`<text x="${X(k)}" y="${y+32}" class="lb ${k<0?"n":k>0?"p":""}">${fmt(k)}</text>`;
+ }
+ (v.dist||[]).forEach(d=>{const a=X(0),b=X(d);o+=`<path d="M${a} ${y-4}Q${(a+b)/2} ${y-60} ${b} ${y-4}" class="dist"/><text x="${(a+b)/2}" y="${y-38}" class="dl">${Math.abs(d)} steps</text>`});
+ hl.forEach(k=>o+=`<circle cx="${X(k)}" cy="${y}" r="10" class="hl"/>`);
+ if(v.pt!=null)o+=`<circle cx="${X(v.pt)}" cy="${y}" r="8" fill="#ffe066"/><text x="${X(v.pt)}" y="${y-18}" class="dl" style="font-size:22px">?</text>`;
+ if(v.note)o+=`<text x="${W/2}" y="20" class="note">${v.note}</text>`;
+ if(v.start!=null){
+  if(v.jump){const d=Math.sign(v.jump);for(let i=0;i<Math.abs(v.jump);i++){const a=X(v.start+i*d),b=X(v.start+(i+1)*d);o+=`<path pathLength="1" d="M${a} ${y-6}Q${(a+b)/2} ${y-44} ${b} ${y-6}" class="arc ${d>0?"r":"l"}" style="animation-delay:${i*.5}s"/>`}
+   o+=`<circle id="land" cx="${X(end)}" cy="${y}" r="13" class="land" style="opacity:${anim&&!reduce?0:1}"/>`;}
+  o+=`<text x="${X(v.start)}" y="${y+52}" class="dl" style="font-size:13px;fill:#cfe3d8">start</text>`;
+  const fx=anim&&!reduce?X(v.start):X(end??v.start);
+  o+=`<g id="frog" transform="translate(${fx} ${y-14})"><ellipse rx="11" ry="8" fill="#5ccf6a"/><circle cx="-5" cy="-7" r="4" fill="#fff"/><circle cx="5" cy="-7" r="4" fill="#fff"/><circle cx="-5" cy="-7" r="1.8" fill="#1d1410"/><circle cx="5" cy="-7" r="1.8" fill="#1d1410"/><path d="M-5 1q5 4 10 0" stroke="#1d1410" stroke-width="1.5" fill="none"/></g>`;
+ }
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="${anim&&!reduce&&v.jump?"go":""}" role="img" aria-label="Number line from ${fmt(min)} to ${fmt(max)}">${o}</svg>`;
+ box.dataset.w=W;
+ if(anim&&!reduce&&v.jump){
+  const frog=box.querySelector("#frog"),d=Math.sign(v.jump),T=Math.abs(v.jump);
+  for(let i=1;i<=T;i++)setTimeout(()=>{if(frog.isConnected)frog.setAttribute("transform",`translate(${X(v.start+i*d)} ${y-14})`)},i*500);
+  setTimeout(()=>{const l=box.querySelector("#land");if(l)l.style.opacity=1},T*500+250);
+ }
+}
+
+/* ---------- render ---------- */
+function step(){return LESSONS[li].steps[si]}
+function render(spk=true){
+ const L=LESSONS[li],s=step(),key=li+"-"+si,a=store.ans[key];
+ let html=`<p class="lt">Lesson ${li+1} · ${L.title}</p>`;
+ if(s.vis)html+=`<div class="vis">${visHTML(s.vis)}</div>`;
+ if(s.ask){
+  html+=`<div class="q"><p class="ask">${s.ask}</p><div class="opts">${s.opts.map((o,i)=>`<button class="opt${a&&a.done&&i===s.ans?" ok":""}" data-i="${i}" ${a&&a.done?"disabled":""}>${o}</button>`).join("")}</div><p class="fb${a&&a.done?" good":""}" id="fb" aria-live="polite">${a&&a.done?s.why:""}</p></div>`;
+ }
+ board.innerHTML=fx(html);
+ curNL=null;
+ const box=board.querySelector(".nl");
+ if(box){curNL=(s.ask&&a&&a.done&&s.reveal)?s.reveal:s.vis;draw(box,curNL,spk)}
+ let text=s.ask||s.say,sk=key;
+ if(s.vis&&s.vis.t==="score"){text=SCORE_SAY;sk="score"}
+ bubble.innerHTML=fx(s.ask?s.ask:text);
+ $("#back").disabled=li===0&&si===0;
+ const last=si===L.steps.length-1;
+ $("#next").textContent=last?(li<LESSONS.length-1?"Next lesson":"All chapters"):"Next";
+ $("#next").disabled=!!(s.ask&&!(a&&a.done));
+ $("#ptxt").textContent=`Step ${si+1} of ${L.steps.length}`;
+ $("#pfill").style.width=((si+1)/L.steps.length*100)+"%";
+ if(last){store.done[li]=1;save()}
+ store.at=[li,si];save();
+ chips();
+ if(spk)speak(text,sk);
+}
+function chips(){
+ $("#chips").innerHTML=LESSONS.map((L,i)=>`<button class="chip${i===li?" on":""}${store.done[i]?" done":""}" data-l="${i}">${i+1}. ${L.title}</button>`).join("");
+ const on=$("#chips .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function go(d){
+ const L=LESSONS[li];
+ if(d>0){if(si<L.steps.length-1)si++;else if(li<LESSONS.length-1){li++;si=0}else{stop();location.href="index.html";return}}
+ else{if(si>0)si--;else if(li>0){li--;si=LESSONS[li].steps.length-1}}
+ render();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+board.addEventListener("click",e=>{
+ if(e.target.id==="replay"){const box=board.querySelector(".nl");if(box&&curNL)drawNL(box,curNL,true);return}
+ const b=e.target.closest(".opt");if(!b||b.disabled)return;
+ const s=step(),key=li+"-"+si,a=store.ans[key]||(store.ans[key]={tries:0}),i=+b.dataset.i,fb=$("#fb");
+ if(i===s.ans){
+  b.classList.add("ok");a.done=true;a.first=a.tries===0;
+  board.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+  const p=praiseFor(li,si);
+  fb.className="fb good";fb.innerHTML=fx(p+s.why);bubble.innerHTML=fx(p+s.why);speak(p+s.why,key+"-ok");
+  if(s.reveal){const box=board.querySelector(".nl");curNL=s.reveal;if(box)drawNL(box,s.reveal,true)}
+  $("#next").disabled=false;
+ }else{
+  b.classList.add("no");b.disabled=true;a.tries++;
+  if(a.tries===1){const t="Not quite. Here is a hint: "+s.hint;fb.className="fb hint";fb.innerHTML=fx(t);bubble.innerHTML=fx(t);speak(t,key+"-h")}
+  else{
+   a.done=true;a.first=false;
+   board.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j===s.ans)x.classList.add("ok")});
+   const t="That's alright. The answer is "+s.opts[s.ans]+". "+s.why;
+   fb.className="fb hint";fb.innerHTML=fx(t);bubble.innerHTML=fx(t);speak(t,key+"-r");
+   if(s.reveal){const box=board.querySelector(".nl");curNL=s.reveal;if(box)drawNL(box,s.reveal,true)}
+   $("#next").disabled=false;
+  }
+ }
+ save();
+});
+$("#next").onclick=()=>go(1);
+$("#back").onclick=()=>go(-1);
+$("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;li=+c.dataset.l;si=0;render()});
+$("#again").onclick=()=>speak(lastText,lastKey);
+$("#hush").onclick=stop;
+$("#vtog").onclick=e=>{voiceOn=!voiceOn;e.currentTarget.setAttribute("aria-pressed",voiceOn);e.currentTarget.textContent=voiceOn?"Voice on":"Voice off";if(!voiceOn)stop();else speak(lastText,lastKey)};
+$("#speed").onchange=e=>{rate=+e.target.value;if(audio)audio.playbackRate=rate};
+document.addEventListener("keydown",e=>{if(e.target.closest("select"))return;if(e.key==="ArrowRight"&&!$("#next").disabled)go(1);if(e.key==="ArrowLeft"&&!$("#back").disabled)go(-1)});
+const ro=new ResizeObserver(()=>{const box=board.querySelector(".nl");if(box&&curNL&&Math.abs(box.clientWidth-(+box.dataset.w||0))>20)draw(box,curNL,false)});
+ro.observe(board);
+if(Array.isArray(store.at)&&LESSONS[store.at[0]]&&LESSONS[store.at[0]].steps[store.at[1]]){li=store.at[0];si=store.at[1]}
+render(false);
+$("#go").textContent=(li||si)?"Continue class":"Start class";
+$("#go").onclick=()=>{$("#start").remove();render(true)};
+}
+</script>
+</body>
+</html>
